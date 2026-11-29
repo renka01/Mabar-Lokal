@@ -19,6 +19,17 @@ $jumlahTurnamenEsports = count(array_filter(
 
 <main class="flex-1 min-w-0 overflow-y-auto hide-scrollbar flex flex-col gap-6 py-6">
 
+  <button
+    type="button"
+    class="mobile-filter-toggle"
+    data-open-mobile-filter
+    aria-controls="mobile-filter-sidebar"
+    aria-expanded="false"
+  >
+    <i class="ph ph-funnel" aria-hidden="true"></i>
+    Filter
+  </button>
+
   <!-- Header Judul & Subtitle -->
   <div class="flex flex-col sm:flex-row sm:items-end justify-between gap-3">
     <div>

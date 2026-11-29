@@ -1,5 +1,12 @@
 <!-- LEFT SIDEBAR -->
-      <aside class="w-[260px] shrink-0 flex flex-col gap-6 py-6 overflow-y-auto hide-scrollbar scrim-sidebar-fixed" style="width: 260px; min-width: 260px; max-width: 260px;">
+      <aside id="mobile-filter-sidebar" aria-label="Filter sesi mabar" class="w-[260px] shrink-0 flex flex-col gap-6 py-6 overflow-y-auto hide-scrollbar scrim-sidebar-fixed" style="width: 260px; min-width: 260px; max-width: 260px;">
+        <div class="mobile-filter-drawer-header">
+          <span>Filter dan buat sesi</span>
+          <button type="button" data-close-mobile-filter aria-label="Tutup filter">
+            <i class="ph ph-x" aria-hidden="true"></i>
+            <span>Tutup</span>
+          </button>
+        </div>
         <div
           id="sidebar-cari-sesi"
           class="w-[260px] max-w-[260px] shrink-0 flex flex-col border-2 p-3 rounded-md box-border"

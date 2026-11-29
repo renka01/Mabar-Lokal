@@ -60,19 +60,128 @@ if (profileDropdownBtn && profileDropdownMenu) {
   });
 }
 
-document.querySelector("#menu-btn")?.addEventListener("click", () => {
-  const nav = document.querySelector("#desktop-nav");
-  if (!nav) return;
-  nav.classList.toggle("hidden");
-  nav.classList.toggle("flex");
-  nav.classList.toggle("flex-col");
-  nav.classList.toggle("absolute");
-  nav.classList.toggle("top-[76px]");
-  nav.classList.toggle("left-0");
-  nav.classList.toggle("w-full");
-  nav.classList.toggle("bg-[#080f18]");
-  nav.classList.toggle("p-4");
-  nav.classList.toggle("z-40");
+const mobileMenuButton = document.querySelector("#menu-btn");
+const mobileNav = document.querySelector("#desktop-nav");
+const mobileNavIcon = mobileMenuButton?.querySelector("i");
+const mobileFilterSidebar = document.querySelector(".scrim-sidebar-fixed");
+const mobileFilterButton = document.querySelector("[data-open-mobile-filter]");
+const mobileFilterCloseButton = document.querySelector("[data-close-mobile-filter]");
+const mobileOverlayBackdrop = document.querySelector("#mobile-overlay-backdrop");
+const mobileNavAccount = document.querySelector("#mobile-nav-account");
+const mobileOverlayFocusSelector =
+  'a[href], button:not([disabled]), input:not([disabled]):not([type="hidden"]), select:not([disabled]), textarea:not([disabled])';
+const mobileNavActions = ["notification-wrapper", "profile-dropdown-wrapper"]
+  .map((id) => {
+    const element = document.getElementById(id);
+    if (!element || !element.parentNode) return null;
+    const placeholder = document.createComment(` original position for ${id} `);
+    element.parentNode.insertBefore(placeholder, element);
+    return { element, placeholder };
+  })
+  .filter(Boolean);
+
+function moveMobileNavigationActions(isOpen) {
+  if (!mobileNavAccount) return;
+  mobileNavActions.forEach(({ element, placeholder }) => {
+    if (isOpen) {
+      mobileNavAccount.append(element);
+    } else if (placeholder.parentNode) {
+      placeholder.parentNode.insertBefore(element, placeholder);
+    }
+  });
+}
+
+function closeMobileNavigation(restoreFocus = true) {
+  if (!document.documentElement.classList.contains("mobile-nav-open")) return;
+  window.closeNotificationPopover?.();
+  window.closeProfileDropdown?.();
+  moveMobileNavigationActions(false);
+  document.documentElement.classList.remove("mobile-nav-open");
+  mobileMenuButton?.setAttribute("aria-expanded", "false");
+  mobileMenuButton?.setAttribute("aria-label", "Buka menu");
+  mobileNavIcon?.classList.replace("ph-x", "ph-list");
+  if (restoreFocus) mobileMenuButton?.focus({ preventScroll: true });
+}
+
+function closeMobileFilter(restoreFocus = true) {
+  if (!document.documentElement.classList.contains("mobile-filter-open")) return;
+  document.documentElement.classList.remove("mobile-filter-open");
+  mobileFilterButton?.setAttribute("aria-expanded", "false");
+  if (restoreFocus) mobileFilterButton?.focus({ preventScroll: true });
+}
+
+window.closeMobileNavigation = closeMobileNavigation;
+window.closeMobileFilter = closeMobileFilter;
+
+mobileMenuButton?.addEventListener("click", () => {
+  const isOpen = document.documentElement.classList.contains("mobile-nav-open");
+  if (isOpen) {
+    closeMobileNavigation();
+    return;
+  }
+
+  closeMobileFilter(false);
+  window.closeChat?.();
+  moveMobileNavigationActions(true);
+  document.documentElement.classList.add("mobile-nav-open");
+  mobileMenuButton.setAttribute("aria-expanded", "true");
+  mobileMenuButton.setAttribute("aria-label", "Tutup menu");
+  mobileNavIcon?.classList.replace("ph-list", "ph-x");
+  mobileNav?.querySelector("a[href]")?.focus({ preventScroll: true });
+});
+
+mobileNav?.addEventListener("click", (event) => {
+  if (event.target.closest("a[href]")) closeMobileNavigation(false);
+});
+
+mobileFilterButton?.addEventListener("click", () => {
+  closeMobileNavigation(false);
+  window.closeChat?.();
+  document.documentElement.classList.add("mobile-filter-open");
+  mobileFilterButton.setAttribute("aria-expanded", "true");
+  mobileFilterCloseButton?.focus({ preventScroll: true });
+});
+
+mobileFilterCloseButton?.addEventListener("click", () => closeMobileFilter());
+
+mobileOverlayBackdrop?.addEventListener("click", () => {
+  closeMobileNavigation();
+  closeMobileFilter();
+});
+
+document.addEventListener("keydown", (event) => {
+  if (event.key === "Escape") {
+    closeMobileNavigation();
+    closeMobileFilter();
+    return;
+  }
+
+  if (event.key !== "Tab") return;
+  const activeContainer = document.documentElement.classList.contains("mobile-nav-open")
+    ? mobileNav
+    : document.documentElement.classList.contains("mobile-filter-open")
+      ? mobileFilterSidebar
+      : null;
+  if (!activeContainer) return;
+
+  const focusable = [...activeContainer.querySelectorAll(mobileOverlayFocusSelector)];
+  if (focusable.length === 0) return;
+  const first = focusable[0];
+  const last = focusable[focusable.length - 1];
+  if (event.shiftKey && (document.activeElement === first || !activeContainer.contains(document.activeElement))) {
+    event.preventDefault();
+    last.focus();
+  } else if (!event.shiftKey && (document.activeElement === last || !activeContainer.contains(document.activeElement))) {
+    event.preventDefault();
+    first.focus();
+  }
+});
+
+window.addEventListener("resize", () => {
+  if (window.innerWidth >= 1024) {
+    closeMobileNavigation(false);
+    closeMobileFilter(false);
+  }
 });
 
 const posterInput = document.querySelector("#poster-upload");

@@ -145,6 +145,8 @@
   }
 
   function openChat() {
+    window.closeMobileNavigation?.(false);
+    window.closeMobileFilter?.(false);
     if (isMobileViewport()) {
       htmlEl.classList.add("chat-mobile-open");
     } else {

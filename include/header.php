@@ -76,7 +76,7 @@ if ($isLoggedIn) {
     <!-- Navbar -->
     <header class="shrink-0 border-b border-border bg-[#080f18] z-50">
         <div
-            class="mx-auto flex h-[76px] w-full max-w-[1600px] items-center gap-6 px-4 py-2 lg:px-8">
+            class="site-header-inner mx-auto flex h-[76px] w-full max-w-[1600px] items-center gap-6 px-4 py-2 lg:px-8">
             <!-- Logo -->
             <a
                 href="<?= $basePath ?>index.php"
@@ -98,10 +98,10 @@ if ($isLoggedIn) {
             </a>
 
             <!-- Divider -->
-            <div class="hidden h-6 w-px bg-border md:block"></div>
+            <div class="mobile-header-divider h-6 w-px bg-border"></div>
 
             <!-- Desktop Nav -->
-            <nav id="desktop-nav" class="relative hidden h-full w-max md:flex items-center">
+            <nav id="desktop-nav" class="relative hidden h-full w-max lg:flex items-center" aria-label="Navigasi utama">
                 <a
                     class="nav-link <?= $activePage === 'home' ? 'active font-bold text-white' : 'font-medium text-muted hover:text-white' ?> flex h-full items-center px-4 text-[13px] transition-colors"
                     href="<?= $basePath ?>index.php"
@@ -120,6 +120,7 @@ if ($isLoggedIn) {
                     data-page="tournaments">
                     Turnamen
                 </a>
+                <div id="mobile-nav-account" class="mobile-nav-account" aria-label="Akun dan notifikasi"></div>
 
                 <!-- Sliding Red Indicator -->
                 <div
@@ -146,7 +147,7 @@ if ($isLoggedIn) {
 
             <!-- Search Bar -->
             <div
-                class="order-3 flex h-10 flex-1 min-w-0 w-full items-center gap-2 rounded-md border border-border bg-card-alt px-3 text-muted transition-colors focus-within:border-muted md:order-none">
+                class="header-search flex h-10 min-w-0 w-auto flex-1 items-center gap-2 rounded-md border border-border bg-card-alt px-3 text-muted transition-colors focus-within:border-muted">
                 <i class="ph ph-magnifying-glass text-lg"></i>
                 <input
                     id="search-input"
@@ -155,7 +156,7 @@ if ($isLoggedIn) {
             </div>
 
             <!-- (Profil icon) Right Nav -->
-            <div class="ml-auto flex items-center gap-5">
+            <div id="header-actions" class="header-actions ml-auto flex items-center gap-5">
                 <!-- Notification Center -->
                 <div
                     class="relative hidden sm:block"
@@ -392,10 +393,19 @@ if ($isLoggedIn) {
 
                 <button
                     id="menu-btn"
-                    class="rounded border border-border p-2 text-2xl text-muted transition-colors hover:text-white md:hidden"
-                    aria-label="Buka menu">
+                    type="button"
+                    class="mobile-menu-button rounded border border-border p-2 text-2xl text-muted transition-colors hover:text-white"
+                    aria-label="Buka menu"
+                    aria-controls="desktop-nav"
+                    aria-expanded="false">
                     <i class="ph ph-list"></i>
                 </button>
             </div>
         </div>
     </header>
+    <button
+        id="mobile-overlay-backdrop"
+        class="mobile-overlay-backdrop"
+        type="button"
+        aria-label="Tutup panel"
+        tabindex="-1"></button>
