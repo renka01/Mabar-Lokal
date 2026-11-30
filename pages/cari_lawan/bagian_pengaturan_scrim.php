@@ -16,7 +16,7 @@ $settingTime = trim($jadwalParts[1] ?? '') ?: '20:30 WIB';
         <?= $isHost ? 'Sesuaikan tanggal, jam sparring, format match, dan kredensial room bersama kapten lawan.' : 'Detail waktu pelaksanaan, format pertandingan, serta akses server custom room.' ?>
       </p>
     </div>
-    <span class="text-[10px] font-bold text-red bg-red/10 border border-red/20 px-2.5 py-1 rounded uppercase tracking-wider">
+    <span class="text-[10px] font-bold text-red bg-red/10 border border-red/20 px-2 py-1 rounded uppercase tracking-wider">
       <?= $isHost ? 'Panel Kapten Host' : 'Akses Roster Tim' ?>
     </span>
   </div>
@@ -24,6 +24,20 @@ $settingTime = trim($jadwalParts[1] ?? '') ?: '20:30 WIB';
   <?php if ($isHost): ?>
   <!-- Form Pengaturan Khusus Host -->
   <form id="form-scrim-settings" onsubmit="simpanPengaturanScrim(event)" class="flex flex-col gap-5">
+
+    <div>
+      <label for="scrim-setting-team-name" class="block text-[12.5px] font-semibold text-white/90 mb-1.5">
+        Nama Sesi
+      </label>
+      <input
+        id="scrim-setting-team-name"
+        type="text"
+        value="<?= htmlspecialchars($scrim['nama_tim'], ENT_QUOTES, 'UTF-8') ?>"
+        maxlength="120"
+        required
+        class="scrim-modal-input"
+      />
+    </div>
 
     <!-- Row 1: Tanggal & Jam Tanding Fix -->
     <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
@@ -34,6 +48,7 @@ $settingTime = trim($jadwalParts[1] ?? '') ?: '20:30 WIB';
         <input
           id="scrim-setting-date"
           type="text"
+          maxlength="10"
           value="<?= htmlspecialchars($settingDate) ?>"
           placeholder="Pilih tanggal tanding"
           class="scrim-modal-input"
@@ -47,6 +62,7 @@ $settingTime = trim($jadwalParts[1] ?? '') ?: '20:30 WIB';
         <input
           id="scrim-setting-time"
           type="text"
+          maxlength="10"
           value="<?= htmlspecialchars($settingTime) ?>"
           placeholder="Contoh: 20:30 WIB"
           class="scrim-modal-input"
@@ -85,6 +101,7 @@ $settingTime = trim($jadwalParts[1] ?? '') ?: '20:30 WIB';
         <input
           id="scrim-setting-venue"
           type="text"
+          maxlength="90"
           value="<?= htmlspecialchars($scrim['lokasi']) ?>"
           placeholder="Contoh: Server SG / Discord atau Lapangan Viva"
           class="scrim-modal-input"
@@ -110,6 +127,7 @@ $settingTime = trim($jadwalParts[1] ?? '') ?: '20:30 WIB';
           <input
             id="scrim-setting-room-id"
             type="text"
+            maxlength="50"
             value="<?= htmlspecialchars($scrim['room_id'] ?? '', ENT_QUOTES, 'UTF-8') ?>"
             placeholder="Contoh: VCT-SBY-8821"
             class="scrim-modal-input"
@@ -122,6 +140,7 @@ $settingTime = trim($jadwalParts[1] ?? '') ?: '20:30 WIB';
           <input
             id="scrim-setting-room-pass"
             type="text"
+            maxlength="20"
             value="<?= htmlspecialchars($scrim['room_password'] ?? '', ENT_QUOTES, 'UTF-8') ?>"
             placeholder="Contoh: scrim123"
             class="scrim-modal-input"
@@ -139,6 +158,7 @@ $settingTime = trim($jadwalParts[1] ?? '') ?: '20:30 WIB';
       <textarea
         id="scrim-setting-notes"
         rows="3"
+        maxlength="100"
         class="scrim-modal-textarea"
       ><?= htmlspecialchars($scrim['catatan']) ?></textarea>
     </div>

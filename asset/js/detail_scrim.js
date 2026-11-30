@@ -54,6 +54,7 @@
     if (e) e.preventDefault();
 
     const scrimSlug = getScrimSlug();
+    const teamNameVal = document.getElementById("scrim-setting-team-name")?.value.trim() || "";
     const dateVal = document.getElementById("scrim-setting-date")?.value.trim() || "Hari ini";
     const timeVal = document.getElementById("scrim-setting-time")?.value.trim() || "20:30 WIB";
     const formatSelect = document.getElementById("scrim-setting-format");
@@ -74,6 +75,7 @@
     try {
       const data = await postScrimApi("update.php", {
         scrim_id: scrimSlug,
+        team_name: teamNameVal,
         date: dateVal,
         time: timeVal,
         format_short: formatVal,
@@ -89,6 +91,8 @@
         if (el) el.textContent = text;
       };
 
+      setText("detail-scrim-team-name", data.nama_tim || teamNameVal);
+      setText("detail-scrim-roster-team-name", `Tim ${data.nama_tim || teamNameVal}`);
       setText("detail-scrim-jadwal-display", data.jadwal || `${dateVal}, ${timeVal}`);
       if (formatVal) {
         setText("detail-scrim-format-display", formatVal);

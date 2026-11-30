@@ -22,6 +22,7 @@ try {
         jsonError('Hanya Kapten Host yang dapat mengubah pengaturan match.', 403);
     }
 
+    $teamName    = trim((string) ($input['team_name'] ?? $scrim['nama_tim']));
     $dateVal     = trim((string) ($input['date'] ?? 'Hari ini'));
     $timeVal     = trim((string) ($input['time'] ?? '20:30 WIB'));
     $formatShort = trim((string) ($input['format_short'] ?? $scrim['format_short']));
@@ -30,6 +31,14 @@ try {
     $notesVal    = trim((string) ($input['notes'] ?? ''));
     $roomId      = trim((string) ($input['room_id'] ?? ''));
     $roomPass    = trim((string) ($input['room_password'] ?? ''));
+
+    if ($teamName === '') {
+        jsonError('Nama sesi tidak boleh kosong.', 422);
+    }
+
+    if (mb_strlen($teamName) > 120) {
+        jsonError('Nama sesi maksimal 120 karakter.', 422);
+    }
 
     $scheduleLabel = $dateVal !== '' && $timeVal !== '' ? "{$dateVal}, {$timeVal}" : ($dateVal ?: $timeVal ?: $scrim['jadwal']);
 
@@ -43,7 +52,8 @@ try {
 
     $stmt = $pdo->prepare('
         UPDATE scrim_matches
-        SET schedule_label = ?,
+        SET team_name = ?,
+            schedule_label = ?,
             day_category = ?,
             format_short = ?,
             format_label = ?,
@@ -54,6 +64,7 @@ try {
         WHERE id = ?
     ');
     $stmt->execute([
+        mb_substr($teamName, 0, 120),
         mb_substr($scheduleLabel, 0, 100),
         $dayCategory,
         mb_substr($formatShort, 0, 20),
@@ -66,6 +77,7 @@ try {
     ]);
 
     jsonSuccess('Pengaturan jadwal tanding & rules berhasil disimpan!', [
+        'nama_tim'      => mb_substr($teamName, 0, 120),
         'jadwal'        => $scheduleLabel,
         'format_short'  => $formatShort,
         'format_label'  => $formatLabel,

@@ -115,7 +115,7 @@ $themeGlow  = $isOlahraga ? 'rgba(25, 214, 107, 0.15)' : 'rgba(239, 35, 60, 0.15
               <?php endif; ?>
             </div>
 
-            <h1 class="text-xl sm:text-[24px] font-bold tracking-tight text-white leading-tight truncate">
+            <h1 id="detail-scrim-team-name" class="text-xl sm:text-[24px] font-bold tracking-tight text-white leading-tight truncate">
               <?= htmlspecialchars($scrim['nama_tim'], ENT_QUOTES, 'UTF-8') ?>
             </h1>
 

@@ -13,7 +13,7 @@ $challengerAvatarSrc = $scrim['challenger_avatar'] !== '' ? ($basePath . $scrim[
         <div class="scrim-roster-header">
           <div class="flex items-center gap-2 min-w-0">
             <i class="ph-bold ph-shield text-red text-base shrink-0"></i>
-            <h3 class="scrim-roster-title truncate">
+            <h3 id="detail-scrim-roster-team-name" class="scrim-roster-title truncate">
               Tim <?= htmlspecialchars($scrim['nama_tim'], ENT_QUOTES, 'UTF-8') ?>
             </h3>
             <?php if ($isHost): ?>
