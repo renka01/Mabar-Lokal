@@ -3144,6 +3144,7 @@ input.no-spinners {
   border-color: #ef233c !important;
 }
 #featured-match[data-kategori="olahraga"] .category-action-btn:not(:disabled),
+.featured-match-card[data-kategori="olahraga"] .category-action-btn:not(:disabled),
 .session-card[data-kategori="olahraga"] .category-action-btn:not(:disabled),
 .scrim-card-item[data-kategori="olahraga"] .category-action-btn:not(:disabled),
 .tournament-card-item[data-kategori="olahraga"] .category-action-btn:not(:disabled) {
@@ -3152,6 +3153,7 @@ input.no-spinners {
   background-color: rgba(25, 214, 107, 0.05) !important;
 }
 #featured-match[data-kategori="olahraga"] .category-action-btn:not(:disabled):hover,
+.featured-match-card[data-kategori="olahraga"] .category-action-btn:not(:disabled):hover,
 .session-card[data-kategori="olahraga"] .category-action-btn:not(:disabled):hover,
 .scrim-card-item[data-kategori="olahraga"] .category-action-btn:not(:disabled):hover,
 .tournament-card-item[data-kategori="olahraga"] .category-action-btn:not(:disabled):hover {
@@ -3159,6 +3161,7 @@ input.no-spinners {
   background-color: #19d66b !important;
 }
 #featured-match[data-kategori="esports"] .category-action-btn:not(:disabled),
+.featured-match-card[data-kategori="esports"] .category-action-btn:not(:disabled),
 .session-card[data-kategori="esports"] .category-action-btn:not(:disabled),
 .scrim-card-item[data-kategori="esports"] .category-action-btn:not(:disabled),
 .tournament-card-item[data-kategori="esports"] .category-action-btn:not(:disabled) {
@@ -3167,6 +3170,7 @@ input.no-spinners {
   background-color: rgba(239, 35, 60, 0.05) !important;
 }
 #featured-match[data-kategori="esports"] .category-action-btn:not(:disabled):hover,
+.featured-match-card[data-kategori="esports"] .category-action-btn:not(:disabled):hover,
 .session-card[data-kategori="esports"] .category-action-btn:not(:disabled):hover,
 .scrim-card-item[data-kategori="esports"] .category-action-btn:not(:disabled):hover,
 .tournament-card-item[data-kategori="esports"] .category-action-btn:not(:disabled):hover {

@@ -4,22 +4,24 @@ require_once __DIR__ . '/../../config/scrim_helpers.php';
 $pdo         = tryGetDB();
 $daftarScrim = $pdo instanceof PDO ? scrimFetchAllActive($pdo) : [];
 
-// Ambil featured match pertama
-$featuredScrim = null;
+// Pilih featured match untuk setiap kategori.
+$featuredScrims = [
+    'esports' => null,
+    'olahraga' => null,
+];
 foreach ($daftarScrim as $s) {
-    if (!empty($s['is_featured'])) {
-        $featuredScrim = $s;
-        break;
+    $category = $s['kategori'];
+    if (!array_key_exists($category, $featuredScrims)) {
+        continue;
+    }
+
+    if (
+        $featuredScrims[$category] === null
+        || (!$featuredScrims[$category]['is_featured'] && !empty($s['is_featured']))
+    ) {
+        $featuredScrims[$category] = $s;
     }
 }
-if (!$featuredScrim && !empty($daftarScrim)) {
-    $featuredScrim = $daftarScrim[0];
-}
-$featuredIsOlahraga = ($featuredScrim['kategori'] ?? 'esports') === 'olahraga';
-$featuredHoverBorderClass = $featuredIsOlahraga ? 'hover-border-olahraga' : 'hover-border-esports';
-$featuredHoverTitleClass = $featuredIsOlahraga
-    ? 'group-hover:text-[#19d66b] card-title-sport'
-    : 'group-hover:text-red card-title-esport';
 ?>
 
 <!-- MAIN CONTENT -->
@@ -75,12 +77,23 @@ $featuredHoverTitleClass = $featuredIsOlahraga
     </button>
   </div>
 
-  <?php if ($featuredScrim): ?>
+  <?php foreach ($featuredScrims as $featuredCategory => $featuredScrim): ?>
+  <?php if ($featuredScrim):
+    $featuredIsOlahraga = $featuredCategory === 'olahraga';
+    $featuredHoverBorderClass = $featuredIsOlahraga ? 'hover-border-olahraga' : 'hover-border-esports';
+    $featuredHoverTitleClass = $featuredIsOlahraga
+        ? 'group-hover:text-[#19d66b] card-title-sport'
+        : 'group-hover:text-red card-title-esport';
+    $featuredAccentClass = $featuredIsOlahraga
+        ? 'border-[#19d66b] bg-[#19d66b]/15 text-[#19d66b]'
+        : 'border-red bg-red/15 text-red';
+    $featuredDotClass = $featuredIsOlahraga ? 'bg-[#19d66b]' : 'bg-red';
+  ?>
   <article
-    id="featured-match"
-    class="relative shrink-0 min-h-[170px] flex overflow-hidden rounded-lg bg-card p-6 border border-border shadow-lg shadow-black/40 transition-colors hover:border <?= $featuredHoverBorderClass ?> cursor-pointer group"
-    onclick="if(!event.target.closest('#featured-challenge-btn')){ window.location.href='detail.php?id=<?= urlencode($featuredScrim['id']) ?>'; }"
+    class="featured-match-card relative shrink-0 min-h-[170px] flex overflow-hidden rounded-lg bg-card p-6 border border-border shadow-lg shadow-black/40 transition-colors hover:border <?= $featuredHoverBorderClass ?> cursor-pointer group"
+    onclick="if(!event.target.closest('.featured-challenge-btn')){ window.location.href='detail.php?id=<?= urlencode($featuredScrim['id']) ?>'; }"
     title="Klik kartu untuk masuk ke Ruang Tanding (Match Room)"
+    style="<?= $featuredCategory === 'esports' ? '' : 'display: none;' ?>"
     data-kategori="<?= htmlspecialchars($featuredScrim['kategori']) ?>"
     data-game="<?= htmlspecialchars(strtolower($featuredScrim['game'])) ?>"
     data-kota="<?= htmlspecialchars(strtolower($featuredScrim['kota'])) ?>"
@@ -98,21 +111,21 @@ $featuredHoverTitleClass = $featuredIsOlahraga
 
     <div class="relative flex flex-col justify-between sm:flex-row gap-6 w-full">
       <!-- Game Icon Box -->
-      <div class="grid h-24 w-24 shrink-0 place-items-center rounded-lg border border-red bg-bg text-[48px] text-red p-3 transition-colors">
+      <div class="grid h-24 w-24 shrink-0 place-items-center rounded-lg border <?= $featuredIsOlahraga ? 'border-[#19d66b]' : 'border-red' ?> bg-bg text-[48px] <?= $featuredIsOlahraga ? 'text-[#19d66b]' : 'text-red' ?> p-3 transition-colors">
         <img src="<?= $basePath . htmlspecialchars($featuredScrim['game_icon']) ?>" alt="<?= htmlspecialchars($featuredScrim['game']) ?>" style="max-width: 100%; max-height: 100%; object-fit: contain;" />
       </div>
 
       <!-- Info Tengah: Tag, Title, Deskripsi -->
       <div class="min-w-0 flex-1 flex flex-col justify-center">
         <div class="mb-3 flex flex-wrap gap-2">
-          <span class="inline-flex items-center gap-1.5 rounded-full bg-red/15 text-red border border-red/30 px-3 py-1 text-[10px] font-bold tracking-wider uppercase">
-            <span class="w-1.5 h-1.5 rounded-full bg-red"></span>
+          <span class="inline-flex items-center gap-1.5 rounded-full <?= $featuredAccentClass ?> border px-3 py-1 text-[10px] font-bold tracking-wider uppercase">
+            <span class="w-1.5 h-1.5 rounded-full <?= $featuredDotClass ?>"></span>
             TANTANGAN UTAMA
           </span>
           <span class="inline-flex items-center rounded-full bg-card-alt border border-border px-3 py-1 text-[10px] font-bold tracking-wider text-muted uppercase">
             <?= htmlspecialchars($featuredScrim['game']) ?>
           </span>
-          <span class="inline-flex items-center rounded-full bg-red/15 text-red border border-red/30 px-3 py-1 text-[10px] font-bold tracking-wider uppercase">
+          <span class="inline-flex items-center rounded-full <?= $featuredAccentClass ?> border px-3 py-1 text-[10px] font-bold tracking-wider uppercase">
             <?= htmlspecialchars($featuredScrim['tier']) ?>
           </span>
         </div>
@@ -138,9 +151,8 @@ $featuredHoverTitleClass = $featuredIsOlahraga
 
         <button
           type="button"
-          id="featured-challenge-btn"
+          class="featured-challenge-btn category-action-btn btn-trn-action inline-flex items-center justify-center h-10 px-6 rounded-md text-[13px] font-bold tracking-wide transition-all active:scale-95 text-center cursor-pointer gap-2"
           onclick="event.stopPropagation(); bukaModalTantang(<?= htmlspecialchars(json_encode($featuredScrim)) ?>)"
-          class="category-action-btn btn-trn-action inline-flex items-center justify-center h-10 px-6 rounded-md text-[13px] font-bold tracking-wide transition-all active:scale-95 text-center cursor-pointer gap-2"
         >
           <i class="ph-bold ph-sword"></i>
           <span>Tantang Tim</span>
@@ -149,6 +161,7 @@ $featuredHoverTitleClass = $featuredIsOlahraga
     </div>
   </article>
   <?php endif; ?>
+  <?php endforeach; ?>
 
   <!-- SECTION: DAFTAR TANTANGAN TERBUKA -->
   <div class="flex items-center justify-between mt-1">

@@ -158,8 +158,8 @@ document.addEventListener("DOMContentLoaded", () => {
 
   function jalankanFilter() {
     const cards = [...scrimGrid.querySelectorAll(".scrim-card-item")];
-    const featuredMatch = document.getElementById("featured-match");
-    if (featuredMatch) cards.push(featuredMatch);
+    const featuredMatches = [...document.querySelectorAll(".featured-match-card")];
+    cards.push(...featuredMatches);
     const onlyThisWeek = mingguIniCheckbox ? mingguIniCheckbox.checked : false;
     const searchQuery = searchInput?.value.trim().toLowerCase() || "";
 
@@ -240,7 +240,7 @@ document.addEventListener("DOMContentLoaded", () => {
 
       if (match) {
         card.style.display = "";
-        if (card !== featuredMatch) matchCount++;
+        if (!card.classList.contains("featured-match-card")) matchCount++;
       } else {
         card.style.display = "none";
       }
