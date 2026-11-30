@@ -1,6 +1,6 @@
 <?php
-$creatorAvatarSrc    = $scrim['creator_avatar'] !== '' ? ($basePath . $scrim['creator_avatar']) : '';
-$challengerAvatarSrc = $scrim['challenger_avatar'] !== '' ? ($basePath . $scrim['challenger_avatar']) : '';
+$creatorAvatarSrc    = resolveMediaUrl($scrim['creator_avatar'] ?? '', $basePath);
+$challengerAvatarSrc = resolveMediaUrl($scrim['challenger_avatar'] ?? '', $basePath);
 ?>
 <div class="flex flex-col gap-6">
 
@@ -28,9 +28,10 @@ $challengerAvatarSrc = $scrim['challenger_avatar'] !== '' ? ($basePath . $scrim[
             <div class="flex items-center gap-3 min-w-0">
               <div class="scrim-player-avatar-circle <?= $isHost ? 'lobby-self-avatar' : '' ?>">
                 <?php if ($creatorAvatarSrc !== ''): ?>
-                  <img src="<?= htmlspecialchars($creatorAvatarSrc, ENT_QUOTES, 'UTF-8') ?>" alt="<?= htmlspecialchars($scrim['kapten'], ENT_QUOTES, 'UTF-8') ?>" class="w-full h-full object-cover" />
+                  <img src="<?= htmlspecialchars($creatorAvatarSrc, ENT_QUOTES, 'UTF-8') ?>" alt="<?= htmlspecialchars($scrim['kapten'], ENT_QUOTES, 'UTF-8') ?>" class="w-full h-full object-cover" onerror="this.hidden = true; this.nextElementSibling.hidden = false;" />
+                  <i class="ph-fill ph-user" style="color: #9ba5b4;" aria-hidden="true" hidden></i>
                 <?php else: ?>
-                  <i class="ph-fill ph-user" style="color: #9ba5b4;"></i>
+                  <i class="ph-fill ph-user" style="color: #9ba5b4;" aria-hidden="true"></i>
                 <?php endif; ?>
               </div>
               <div class="min-w-0">
@@ -107,9 +108,10 @@ $challengerAvatarSrc = $scrim['challenger_avatar'] !== '' ? ($basePath . $scrim[
             <div class="flex items-center gap-3 min-w-0">
               <div class="scrim-player-avatar-circle <?= $isChallenger ? 'lobby-self-avatar' : '' ?>">
                 <?php if ($challengerAvatarSrc !== ''): ?>
-                  <img src="<?= htmlspecialchars($challengerAvatarSrc, ENT_QUOTES, 'UTF-8') ?>" alt="<?= htmlspecialchars($scrim['challenger_name'] ?: 'Kapten Penantang', ENT_QUOTES, 'UTF-8') ?>" class="w-full h-full object-cover" />
+                  <img src="<?= htmlspecialchars($challengerAvatarSrc, ENT_QUOTES, 'UTF-8') ?>" alt="<?= htmlspecialchars($scrim['challenger_name'] ?: 'Kapten Penantang', ENT_QUOTES, 'UTF-8') ?>" class="w-full h-full object-cover" onerror="this.hidden = true; this.nextElementSibling.hidden = false;" />
+                  <i class="ph-fill ph-user" style="color: #9ba5b4;" aria-hidden="true" hidden></i>
                 <?php else: ?>
-                  <i class="ph-fill ph-user" style="color: #9ba5b4;"></i>
+                  <i class="ph-fill ph-user" style="color: #9ba5b4;" aria-hidden="true"></i>
                 <?php endif; ?>
               </div>
               <div class="min-w-0">

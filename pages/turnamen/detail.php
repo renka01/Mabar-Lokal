@@ -589,7 +589,7 @@ $posterSrc      = htmlspecialchars(resolveMediaUrl($posterRelative, $basePath), 
           $cardBg    = $isUser
             ? 'background: linear-gradient(180deg, #0e1e17 0%, #08120d 100%); border: 1px solid rgba(25, 214, 107, 0.45); box-shadow: 0 4px 24px rgba(25, 214, 107, 0.12);'
             : 'background: linear-gradient(180deg, #0d1622 0%, #091018 100%); border: 1px solid #222f3e;';
-          $capAvatar = !empty($team['captain_avatar']) ? ($basePath . $team['captain_avatar']) : '';
+          $capAvatar = resolveMediaUrl($team['captain_avatar'] ?? '', $basePath);
         ?>
         <div class="trn-team-card rounded-xl p-5 flex flex-col justify-between gap-4 transition-all duration-200 hover:-translate-y-1 hover:shadow-xl" style="<?= $cardBg ?>">
           <div class="flex flex-col gap-3.5">
@@ -640,9 +640,10 @@ $posterSrc      = htmlspecialchars(resolveMediaUrl($posterRelative, $basePath), 
               <div class="flex items-center gap-2.5 min-w-0">
                 <div class="w-7 h-7 rounded-full overflow-hidden flex items-center justify-center shrink-0 shadow-sm <?= $isUser ? 'lobby-self-avatar' : '' ?>" style="background: rgba(245, 158, 11, 0.2); color: #fbbf24;">
                   <?php if ($capAvatar !== ''): ?>
-                    <img src="<?= htmlspecialchars($capAvatar, ENT_QUOTES, 'UTF-8') ?>" alt="<?= htmlspecialchars($team['kapten'], ENT_QUOTES, 'UTF-8') ?>" class="w-full h-full object-cover" />
+                    <img src="<?= htmlspecialchars($capAvatar, ENT_QUOTES, 'UTF-8') ?>" alt="<?= htmlspecialchars($team['kapten'], ENT_QUOTES, 'UTF-8') ?>" class="w-full h-full object-cover" onerror="this.hidden = true; this.nextElementSibling.hidden = false;" />
+                    <i class="ph-fill ph-user text-sm" style="color: #9ba5b4;" aria-hidden="true" hidden></i>
                   <?php else: ?>
-                    <i class="ph-fill ph-crown text-sm"></i>
+                    <i class="ph-fill ph-user text-sm" style="color: #9ba5b4;" aria-hidden="true"></i>
                   <?php endif; ?>
                 </div>
                 <div class="min-w-0">

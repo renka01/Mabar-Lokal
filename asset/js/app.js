@@ -280,9 +280,19 @@ function syncHeaderProfile() {
   const headerUserName = document.getElementById("header-user-name");
   const headerUserTag = document.getElementById("header-user-tag");
   const dropdownUserFullname = document.getElementById("dropdown-user-fullname");
+  const showSelfAvatarFallback = (container) => {
+    const icon = document.createElement("i");
+    icon.className = "ph-fill ph-user text-xl";
+    icon.style.color = "#9ba5b4";
+    container.replaceChildren(icon);
+  };
 
   if (savedAvatar) {
     if (headerAvatarImg) {
+      headerAvatarImg.onerror = () => {
+        headerAvatarImg.classList.add("hidden");
+        if (headerAvatarIcon) headerAvatarIcon.classList.remove("hidden");
+      };
       headerAvatarImg.src = savedAvatar;
       headerAvatarImg.classList.remove("hidden");
     }
@@ -294,6 +304,9 @@ function syncHeaderProfile() {
       img.src = savedAvatar;
       img.alt = savedName || "Profil Saya";
       img.className = "w-full h-full object-cover";
+      img.onerror = () => {
+        if (container.contains(img)) showSelfAvatarFallback(container);
+      };
       container.replaceChildren(img);
     });
   } else {
@@ -306,10 +319,7 @@ function syncHeaderProfile() {
     }
     document.querySelectorAll(".lobby-self-avatar").forEach((container) => {
       if (container.querySelector("img")) {
-        const icon = document.createElement("i");
-        icon.className = "ph-fill ph-user text-xl";
-        icon.style.color = "#9ba5b4";
-        container.replaceChildren(icon);
+        showSelfAvatarFallback(container);
       }
     });
   }

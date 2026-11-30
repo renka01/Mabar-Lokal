@@ -12,7 +12,7 @@ $gamesList = [
     ],
     [
         'name' => 'Running',
-        'icon' => $basePath . 'asset/icon/Lari.png',
+        'icon' => $basePath . 'asset/icon/lARI.png',
     ],
     [
         'name' => 'Billiard',
