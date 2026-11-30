@@ -233,7 +233,7 @@ $posterSrc      = htmlspecialchars(resolveMediaUrl($posterRelative, $basePath), 
                 <a
                   href="https://discord.gg"
                   target="_blank"
-                  class="btn-trn-action inline-flex items-center justify-center h-10 px-5 rounded-md border border-[#5865F2] text-white bg-[#5865F2]/20 text-[13px] font-bold tracking-wide leading-none transition-all active:scale-95 hover:bg-[#5865F2] hover:text-white hover:shadow-[0_0_16px_rgba(88,101,242,0.35)] text-center cursor-pointer gap-2"
+                  class="btn-trn-action tournament-discord-link inline-flex items-center justify-center h-10 px-5 rounded-md text-[13px] font-bold tracking-wide leading-none transition-all active:scale-95 text-center cursor-pointer gap-2"
                 >
                   <i class="ph-bold ph-discord-logo text-base"></i>
                   <span>Lobby Discord</span>
@@ -598,7 +598,7 @@ $posterSrc      = htmlspecialchars(resolveMediaUrl($posterRelative, $basePath), 
                 <div class="flex items-center gap-2 flex-wrap">
                   <h4 class="text-[17px] font-extrabold text-white tracking-tight truncate leading-tight"><?= htmlspecialchars($team['nama'], ENT_QUOTES, 'UTF-8') ?></h4>
                   <?php if (!$isPending): ?>
-                  <i class="ph-fill ph-seal-check text-emerald-400 text-base" title="Tim Resmi Terverifikasi"></i>
+                  <i class="ph-fill ph-seal-check tournament-verification-icon text-base" title="Tim Resmi Terverifikasi"></i>
                   <?php endif; ?>
                 </div>
                 <div class="flex items-center gap-2 text-[12px] text-muted font-medium mt-1">
@@ -608,13 +608,13 @@ $posterSrc      = htmlspecialchars(resolveMediaUrl($posterRelative, $basePath), 
                   </span>
                   <span class="text-white/20">&bull;</span>
                   <?php if ($isPending): ?>
-                  <span class="text-amber-400 font-semibold flex items-center gap-1 text-[11px]">
-                    <span class="w-1.5 h-1.5 rounded-full bg-amber-400"></span>
+                  <span class="tournament-verification-pending font-semibold flex items-center gap-1 text-[11px]">
+                    <span class="tournament-verification-dot w-1.5 h-1.5 rounded-full"></span>
                     Menunggu Verifikasi
                   </span>
                   <?php else: ?>
-                  <span class="text-emerald-400 font-semibold flex items-center gap-1 text-[11px]">
-                    <span class="w-1.5 h-1.5 rounded-full bg-emerald-400"></span>
+                  <span class="tournament-verification-verified font-semibold flex items-center gap-1 text-[11px]">
+                    <span class="tournament-verification-dot w-1.5 h-1.5 rounded-full"></span>
                     Terverifikasi
                   </span>
                   <?php endif; ?>
@@ -623,11 +623,11 @@ $posterSrc      = htmlspecialchars(resolveMediaUrl($posterRelative, $basePath), 
 
               <div class="flex flex-col items-end gap-1.5 shrink-0">
                 <?php if ($isUser): ?>
-                <span class="px-2.5 py-0.5 rounded text-[10px] font-black uppercase tracking-wider shadow-sm" style="background-color: #19d66b; color: #06160d;">
+                <span class="px-2 py-1 rounded text-[10px] font-black uppercase tracking-wider shadow-sm" style="background-color: #19d66b; color: #06160d;">
                   Tim Kamu
                 </span>
                 <?php endif; ?>
-                <span class="px-2.5 py-1 rounded-md text-[11px] font-bold text-slate-300 shadow-sm" style="background: rgba(255, 255, 255, 0.05); border: 1px solid rgba(255, 255, 255, 0.1);">
+                <span class="px-2.5 py-1 rounded-md text-[11px] font-bold text-slate-300 shadow-sm px-2" style="background: rgba(255, 255, 255, 0.05); border: 1px solid rgba(255, 255, 255, 0.1);">
                   <?= htmlspecialchars($team['seed'], ENT_QUOTES, 'UTF-8') ?>
                 </span>
               </div>
@@ -658,9 +658,9 @@ $posterSrc      = htmlspecialchars(resolveMediaUrl($posterRelative, $basePath), 
             </div>
           </div>
 
-          <div class="pt-3 border-t" style="border-color: rgba(255, 255, 255, 0.08);">
+          <div class="pt-3 border-t py-2" style="border-color: rgba(255, 255, 255, 0.08);">
             <div class="flex items-center justify-between mb-2.5">
-              <span class="text-[11px] text-muted font-bold uppercase tracking-wider flex items-center gap-1.5">
+              <span class="text-[11px] text-muted font-bold uppercase tracking-wider flex items-center gap-1.5 py-2">
                 <i class="ph-bold ph-users-three text-xs"></i>
                 <span>Lineup Roster (<?= count($team['roster']) ?> Pemain)</span>
               </span>
@@ -673,7 +673,7 @@ $posterSrc      = htmlspecialchars(resolveMediaUrl($posterRelative, $basePath), 
               ?>
               <button
                 type="button"
-                class="flex items-center gap-2 px-2.5 py-2 rounded-lg border text-left transition-all hover:border-red hover:bg-[#141f2d] cursor-pointer group shadow-sm"
+                class="flex items-center gap-2 px-2 py-2 rounded-lg border text-left transition-all hover:border-red hover:bg-[#141f2d] cursor-pointer group shadow-sm"
                 style="background-color: #0b121b; border-color: #202b3a;"
                 onclick="window.bukaProfilPemainTurnamen && window.bukaProfilPemainTurnamen('<?= addslashes($player) ?>', '<?= $isCaptain ? 'Kapten / Utama' : 'Roster Utama' ?>', <?= $isCaptain ? 'true' : 'false' ?>, '<?= addslashes($team['nama']) ?>', '<?= addslashes($team['kota']) ?>', <?= ($isUser && $isCaptain) ? 'true' : 'false' ?>)"
                 title="Klik untuk melihat profil <?= htmlspecialchars($player, ENT_QUOTES, 'UTF-8') ?>"
@@ -1005,7 +1005,7 @@ $posterSrc      = htmlspecialchars(resolveMediaUrl($posterRelative, $basePath), 
     <?php if (!$isHost): ?>
     <section id="view-tab-daftar" class="trn-tab-content hidden flex flex-col gap-4">
       
-      <div id="panel-member-registered" class="<?= $isMember ? '' : 'hidden' ?> p-6 rounded-xl border border-emerald-500/40 bg-[#0c1c17] flex flex-col gap-4 shadow-xl">
+      <div id="panel-member-registered" class="<?= $isMember ? '' : 'hidden' ?> p-6 rounded-xl border border-emerald-500/40 bg-[#0c1c17] flex flex-col gap-4 shadow-xl" style="border-color: #232d39;">
         <?php $myIsPending = $myTeam && $myTeam['status'] === 'pending'; ?>
         <div class="flex items-center justify-between gap-3 flex-wrap">
           <div class="flex items-center gap-3">
@@ -1025,13 +1025,13 @@ $posterSrc      = htmlspecialchars(resolveMediaUrl($posterRelative, $basePath), 
           <button
             type="button"
             onclick="window.batalkanPendaftaranTim && window.batalkanPendaftaranTim()"
-            class="text-xs font-semibold text-red/80 hover:text-red hover:underline px-3 py-1.5 rounded border border-red/30 bg-red/10 cursor-pointer transition-all"
+            class="text-xs font-semibold bg-transparent text-red px-3 py-2 rounded border border-red hover-fill-esports cursor-pointer transition-colors"
           >
             <i class="ph-bold ph-trash"></i> Batalkan / Daftar Ulang
           </button>
         </div>
 
-        <div class="grid grid-cols-1 sm:grid-cols-3 gap-3 pt-3 border-t border-emerald-500/20 text-xs">
+        <div class="grid grid-cols-1 sm:grid-cols-3 gap-3 pt-3 border-t py-3 text-xs" style="color: #232d39;">
           <div class="p-3 rounded-md bg-[#08120f] border border-emerald-500/20">
             <span class="text-muted block text-[10px] uppercase font-bold">Nama Tim</span>
             <span id="reg-ticket-team-name" class="text-white font-bold text-[13px]"><?= htmlspecialchars($myTeam['nama'] ?? '-', ENT_QUOTES, 'UTF-8') ?></span>
@@ -1042,18 +1042,18 @@ $posterSrc      = htmlspecialchars(resolveMediaUrl($posterRelative, $basePath), 
           </div>
           <div class="p-3 rounded-md bg-[#08120f] border border-emerald-500/20">
             <span class="text-muted block text-[10px] uppercase font-bold">Status Verifikasi</span>
-            <span class="<?= $myIsPending ? 'text-amber-400' : 'text-emerald-400' ?> font-bold text-[13px]">
+            <span class="<?= $myIsPending ? 'tournament-verification-pending' : 'tournament-verification-verified' ?> font-bold text-[13px]">
               <?= $myIsPending ? 'Menunggu Review Panitia' : 'Terverifikasi Siap Tanding' ?>
             </span>
           </div>
         </div>
 
         <!-- Roster Pemain Terdaftar -->
-        <div class="pt-3 border-t border-emerald-500/20">
+        <div class="pt-3 border-t py-2" style="color: #232d39;">
           <span class="text-muted block text-[11px] uppercase font-bold mb-2">Roster Pemain Terdaftar:</span>
           <div id="reg-ticket-roster-list" class="flex flex-wrap gap-2">
             <?php foreach (($myTeam['roster'] ?? []) as $rIdx => $rPlayer): ?>
-            <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-md bg-[#08120f] border border-emerald-500/30 text-white text-xs font-semibold">
+            <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-md bg-[#08120f] border border-red text-white text-xs font-semibold">
               <span class="<?= $rIdx === 0 ? 'text-amber-400 font-black' : 'text-muted font-bold' ?> text-[10px]"><?= $rIdx === 0 ? 'C' : '#' . ($rIdx + 1) ?></span>
               <?= htmlspecialchars($rPlayer, ENT_QUOTES, 'UTF-8') ?>
             </span>
@@ -1065,7 +1065,7 @@ $posterSrc      = htmlspecialchars(resolveMediaUrl($posterRelative, $basePath), 
           <a
             href="https://discord.gg"
             target="_blank"
-            class="inline-flex items-center gap-2 px-5 py-2.5 rounded-md border border-[#5865F2] text-white bg-[#5865F2]/20 hover:bg-[#5865F2] hover:text-white text-xs font-bold transition-all shadow-md"
+            class="inline-flex items-center gap-2 px-5 py-2.5 rounded-md tournament-discord-link text-xs font-bold transition-all shadow-md"
           >
             <i class="ph-bold ph-discord-logo text-base"></i>
             <span>Masuk Discord Ruang Tanding</span>

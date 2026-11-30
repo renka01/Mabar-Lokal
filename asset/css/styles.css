@@ -501,6 +501,36 @@ html.loaded #chat-sidebar > .chat-shell {
   box-shadow: none !important;
 }
 
+.tournament-discord-link {
+  border: 1px solid #5865F2;
+  color: #ffffff;
+  background-color: rgba(88, 101, 242, 0.2);
+}
+
+.tournament-discord-link:hover {
+  border-color: #5865F2;
+  color: #ffffff;
+  background-color: #5865F2;
+  box-shadow: 0 0 16px rgba(88, 101, 242, 0.35);
+}
+
+.tournament-verification-pending {
+  color: #fbbf24;
+}
+
+.tournament-verification-verified,
+.tournament-verification-icon {
+  color: #19d66b;
+}
+
+.tournament-verification-pending .tournament-verification-dot {
+  background-color: #fbbf24;
+}
+
+.tournament-verification-verified .tournament-verification-dot {
+  background-color: #19d66b;
+}
+
 .outline-action-olahraga {
   border: 1px solid #19d66b !important;
   color: #19d66b !important;
