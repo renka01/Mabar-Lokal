@@ -460,16 +460,22 @@ $initialMode = isset($_GET['mode']) && $_GET['mode'] === 'register' ? 'register'
         z-index: 999999;
         transition: all 0.25s cubic-bezier(0.16, 1, 0.3, 1);
         display: none;
-        align-items: center;
+        align-items: flex-start;
         gap: 9px;
         padding: 10px 20px;
-        border-radius: 9999px;
+        border-radius: 18px;
         background-color: #1a0a0d;
         border: 1px solid #ef233c;
         box-shadow: 0 10px 30px rgba(239, 35, 60, 0.35);
         color: #ffffff;
         font-size: 13px;
         font-weight: 600;
+        line-height: 1.35;
+        white-space: normal;
+        text-align: left;
+        box-sizing: border-box;
+        width: max-content;
+        max-width: min(560px, calc(100vw - 32px));
       "
     >
       <i id="global-toast-icon" class="ph-bold ph-warning-circle text-base" style="color: #ef233c;"></i>
