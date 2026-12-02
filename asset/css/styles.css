@@ -4720,3 +4720,24 @@ input.no-spinners {
   background: rgba(100, 116, 139, 0.08);
   border: 1px solid rgba(100, 116, 139, 0.16);
 }
+
+/* Kartu kosong daftar roster turnamen */
+.trn-empty-card {
+  grid-column: 1 / -1;
+  width: 100%;
+  margin-left: auto;
+  margin-right: auto;
+  padding: 2rem;
+  border: 1px dashed #253142;
+  border-radius: 0.75rem;
+  background: rgba(13, 22, 34, 0.5);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+}
+
+.trn-empty-card i {
+  margin-bottom: 0.5rem;
+}

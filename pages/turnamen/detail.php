@@ -229,7 +229,7 @@ $posterSrc      = htmlspecialchars(resolveMediaUrl($posterRelative, $basePath), 
                 </button>
               </div>
             <?php elseif ($isMember): ?>
-              <div class="flex items-center gap-2">
+              <!-- <div class="flex items-center gap-2">
                 <a
                   href="https://discord.gg"
                   target="_blank"
@@ -238,7 +238,7 @@ $posterSrc      = htmlspecialchars(resolveMediaUrl($posterRelative, $basePath), 
                   <i class="ph-bold ph-discord-logo text-base"></i>
                   <span>Lobby Discord</span>
                 </a>
-              </div>
+              </div> -->
             <?php else: ?>
               <button
                 type="button"
@@ -577,7 +577,7 @@ $posterSrc      = htmlspecialchars(resolveMediaUrl($posterRelative, $basePath), 
 
       <div id="trn-team-cards-grid" class="grid grid-cols-1 sm:grid-cols-2 gap-4">
         <?php if (empty($rosterTeams)): ?>
-          <div class="col-span-full p-8 rounded-xl border border-dashed border-border bg-card/50 text-center">
+          <div class="trn-empty-card">
             <i class="ph ph-users-three text-3xl text-muted mb-2 block"></i>
             <h4 class="text-sm font-bold text-white mb-1">Belum Ada Tim Terverifikasi</h4>
             <p class="text-xs text-muted">Jadilah tim pertama yang mendaftar pada turnamen ini!</p>
@@ -1054,7 +1054,7 @@ $posterSrc      = htmlspecialchars(resolveMediaUrl($posterRelative, $basePath), 
           <span class="text-muted block text-[11px] uppercase font-bold mb-2">Roster Pemain Terdaftar:</span>
           <div id="reg-ticket-roster-list" class="flex flex-wrap gap-2">
             <?php foreach (($myTeam['roster'] ?? []) as $rIdx => $rPlayer): ?>
-            <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-md bg-[#08120f] border border-red text-white text-xs font-semibold">
+            <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-md bg-[#08120f] border border-border text-white text-xs font-semibold">
               <span class="<?= $rIdx === 0 ? 'text-amber-400 font-black' : 'text-muted font-bold' ?> text-[10px]"><?= $rIdx === 0 ? 'C' : '#' . ($rIdx + 1) ?></span>
               <?= htmlspecialchars($rPlayer, ENT_QUOTES, 'UTF-8') ?>
             </span>
@@ -1063,14 +1063,14 @@ $posterSrc      = htmlspecialchars(resolveMediaUrl($posterRelative, $basePath), 
         </div>
 
         <div class="flex items-center gap-3 pt-2">
-          <a
+          <!-- <a
             href="https://discord.gg"
             target="_blank"
             class="inline-flex items-center gap-2 px-5 py-2.5 rounded-md tournament-discord-link text-xs font-bold transition-all shadow-md"
           >
             <i class="ph-bold ph-discord-logo text-base"></i>
             <span>Masuk Discord Ruang Tanding</span>
-          </a>
+          </a> -->
           <button
             type="button"
             onclick="switchDetailTab('bracket')"
