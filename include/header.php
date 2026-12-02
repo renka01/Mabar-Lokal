@@ -274,14 +274,14 @@ if ($isLoggedIn) {
                             <span>Profil Saya</span>
                         </a>
 
-                        <a
+                        <!-- <a
                             href="<?= $basePath ?>pages/profile/index.php?tab=settings"
                             class="flex items-center gap-2.5 px-3 py-2 rounded-md text-[13px] text-muted hover:text-white hover:bg-card-alt transition-colors group"
                             role="menuitem"
                         >
                             <i class="ph ph-gear-six text-base text-muted group-hover:text-red transition-colors"></i>
                             <span>Pengaturan</span>
-                        </a>
+                        </a> -->
 
                         <!-- Garis Pembatas Tipis -->
                         <div class="my-1.5 h-px bg-border/60"></div>

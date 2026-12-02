@@ -65,6 +65,23 @@ $authData  = $authUser ? publicUserPayload($authUser) : null;
       background-color: rgba(25, 214, 107, 0.14) !important;
       box-shadow: 0 0 14px rgba(25, 214, 107, 0.28) !important;
     }
+
+    /* Header: jangan sampai link "Lewati" bertumpuk dengan logo di mobile */
+    .quiz-skip {
+      white-space: nowrap;
+      flex-shrink: 0;
+    }
+    .quiz-skip-short {
+      display: none;
+    }
+    @media (max-width: 479px) {
+      .quiz-skip-full {
+        display: none;
+      }
+      .quiz-skip-short {
+        display: inline;
+      }
+    }
   </style>
 </head>
 <body
@@ -73,24 +90,25 @@ $authData  = $authUser ? publicUserPayload($authUser) : null;
 >
 
   <!-- Top Minimal Bar: Seamless & Distraction-Free (No Heavy Navbar Border) -->
-  <header class="w-full max-w-5xl mx-auto px-6 py-6 flex items-center justify-between shrink-0 z-20">
-    <a href="../index.php" class="flex items-center gap-2.5 group" title="Kembali ke Beranda">
+  <header class="w-full max-w-5xl mt-4 mb-6 mx-auto px-4 sm:px-6 py-4 sm:py-6 flex items-center justify-between gap-3 shrink-0 z-20">
+    <a href="../index.php" class="flex items-center gap-2.5 group shrink-0" title="Kembali ke Beranda">
       <img src="../asset/icon/Logo1.svg" alt="Mabar Lokal" class="w-8 h-8 object-contain transition-transform group-hover:scale-105" />
       <span class="font-extrabold tracking-tight text-white text-base font-heading">
         MABAR<span class="text-red">LOKAL</span>
       </span>
     </a>
-
-    <!-- Subtle Skip Link -->
     <a
       href="../index.php"
-      class="inline-flex items-center gap-1.5 text-xs text-muted hover:text-white transition-colors group px-3 py-1.5 rounded-md hover:bg-white/5"
+      class="quiz-skip inline-flex items-center gap-1.5 text-[11px] sm:text-xs text-muted hover:text-white transition-colors group px-2 sm:px-3 py-1.5 rounded-md hover:bg-white/5"
     >
-      <span>Lewati untuk sekarang</span>
+      <span class="quiz-skip-full">Lewati untuk sekarang</span>
+      <span class="quiz-skip-short">Lewati</span>
       <i class="ph-bold ph-arrow-right text-xs transition-transform group-hover:translate-x-0.5"></i>
     </a>
-  </header>
 
+    <!-- Subtle Skip Link -->
+  </header>
+  
   <!-- Main Container -->
   <main class="flex-1 max-w-4xl w-full mx-auto px-4 py-4 sm:py-8 flex flex-col justify-center">
 
@@ -101,7 +119,7 @@ $authData  = $authUser ? publicUserPayload($authUser) : null;
       <div class="text-center max-w-xl mx-auto flex flex-col items-center">
         <!-- Centered Segmented Step Progress -->
         <div class="flex items-center gap-2 mb-3">
-          <div id="progress-step-1" class="flex items-center gap-1.5 px-3 py-1 rounded-full text-[11px] font-bold tracking-wide transition-all bg-red/15 text-red border border-red/30 shadow-sm">
+          <div id="progress-step-1" class="flex items-center gap-1 px-3 py-2 rounded-full text-[11px] font-bold tracking-wide transition-all bg-red/15 text-red border border-red/30 shadow-sm">
             <span class="w-4 h-4 rounded-full bg-red text-white flex items-center justify-center text-[10px] font-black">1</span>
             <span>Kategori Minat</span>
           </div>
@@ -121,7 +139,7 @@ $authData  = $authUser ? publicUserPayload($authUser) : null;
       </div>
 
       <!-- 3 Category Cards -->
-      <div class="grid grid-cols-1 md:grid-cols-3 gap-4 mt-2">
+      <div class="grid grid-cols-1 md:grid-cols-3 gap-4 mt-2 p-5">
         
         <!-- Esports Card -->
         <div
@@ -143,7 +161,7 @@ $authData  = $authUser ? publicUserPayload($authUser) : null;
           </div>
           <div class="pt-3 border-t border-border/50 flex items-center justify-between text-xs font-semibold text-muted">
             <span>Kompetitif & Scrim</span>
-            <div class="w-5 h-5 rounded-full border border-border flex items-center justify-center cat-check-icon">
+            <div class="w-5 h-5 rounded-full border border-border flex items-center justify-center cat-check-icon mt-4">
               <i class="ph-bold ph-check text-xs hidden"></i>
             </div>
           </div>
@@ -169,7 +187,7 @@ $authData  = $authUser ? publicUserPayload($authUser) : null;
           </div>
           <div class="pt-3 border-t border-border/50 flex items-center justify-between text-xs font-semibold text-muted">
             <span>Komunitas Lapangan</span>
-            <div class="w-5 h-5 rounded-full border border-border flex items-center justify-center cat-check-icon">
+            <div class="w-5 h-5 rounded-full border border-border flex items-center justify-center cat-check-icon mt-4">
               <i class="ph-bold ph-check text-xs hidden"></i>
             </div>
           </div>
@@ -195,7 +213,7 @@ $authData  = $authUser ? publicUserPayload($authUser) : null;
           </div>
           <div class="pt-3 border-t border-border/50 flex items-center justify-between text-xs font-semibold text-muted">
             <span>Akses Semua Sesi</span>
-            <div class="w-5 h-5 rounded-full border border-border flex items-center justify-center cat-check-icon">
+            <div class="w-5 h-5 rounded-full border border-border flex items-center justify-center cat-check-icon mt-4">
               <i class="ph-bold ph-check text-xs hidden"></i>
             </div>
           </div>
@@ -210,7 +228,8 @@ $authData  = $authUser ? publicUserPayload($authUser) : null;
           id="btn-next-step1"
           onclick="goToStep2()"
           disabled
-          class="inline-flex items-center justify-center h-11 px-8 rounded-lg border border-border text-muted bg-card-alt text-[13px] font-bold tracking-wide transition-all opacity-50 cursor-not-allowed gap-2"
+          style="padding: 10px;"
+          class="inline-flex items-center justify-center h-11 rounded-lg border border-border text-muted bg-card-alt font-bold tracking-wide transition-all opacity-50 cursor-not-allowed gap-2"
         >
           <span>Lanjutkan ke Pilihan Game</span>
           <i class="ph-bold ph-arrow-right"></i>
@@ -225,12 +244,12 @@ $authData  = $authUser ? publicUserPayload($authUser) : null;
       <div class="text-center max-w-xl mx-auto flex flex-col items-center">
         <!-- Centered Segmented Step Progress -->
         <div class="flex items-center gap-2 mb-3">
-          <div id="progress-step-1-completed" class="flex items-center gap-1.5 px-3 py-1 rounded-full text-[11px] font-bold tracking-wide transition-all bg-emerald-500/15 text-emerald-400 border border-emerald-500/30 shadow-sm cursor-pointer" onclick="backToStep1()" title="Klik untuk mengubah kategori">
+          <div id="progress-step-1-completed" class="flex items-center gap-1 px-3 py-1 rounded-full text-[11px] font-semibold tracking-wide transition-all bg-card-alt text-muted border border-border shadow-sm cursor-pointer" onclick="backToStep1()" title="Klik untuk mengubah kategori">
             <i class="ph-bold ph-check text-xs"></i>
             <span id="label-cat-chosen">Kategori Terpilih</span>
           </div>
           <div class="w-6 h-0.5 bg-emerald-500 rounded-full"></div>
-          <div id="progress-step-2-active" class="flex items-center gap-1.5 px-3 py-1 rounded-full text-[11px] font-bold tracking-wide transition-all bg-red/15 text-red border border-red/30 shadow-sm">
+          <div id="progress-step-2-active" class="flex items-center gap-1.5 px-3 py-2 rounded-full text-[11px] font-bold tracking-wide transition-all bg-red/15 text-red border border-red/30 shadow-sm">
             <span class="w-4 h-4 rounded-full bg-red text-white flex items-center justify-center text-[10px] font-black">2</span>
             <span>Pilihan Game</span>
           </div>
@@ -245,7 +264,7 @@ $authData  = $authUser ? publicUserPayload($authUser) : null;
       </div>
 
       <!-- Grid Pilihan Game (Esports) -->
-      <div id="wrapper-games-esports" class="flex flex-col gap-3">
+      <div id="wrapper-games-esports" class="flex flex-col gap-3 p-6">
         <div class="flex items-center gap-2">
           <i class="ph-fill ph-game-controller text-red text-base"></i>
           <h4 class="text-xs font-bold uppercase tracking-wider text-white">Game Esports Online</h4>
@@ -329,7 +348,7 @@ $authData  = $authUser ? publicUserPayload($authUser) : null;
       </div>
 
       <!-- Grid Pilihan Olahraga Fisik -->
-      <div id="wrapper-games-olahraga" class="flex flex-col gap-3">
+      <div id="wrapper-games-olahraga" class="flex flex-col gap-3 p-6">
         <div class="flex items-center gap-2">
           <i class="ph-fill ph-trophy text-[#19d66b] text-base"></i>
           <h4 class="text-xs font-bold uppercase tracking-wider text-white">Cabang Olahraga Fisik</h4>
@@ -413,7 +432,7 @@ $authData  = $authUser ? publicUserPayload($authUser) : null;
       </div>
 
       <!-- Action Buttons Step 2 -->
-      <div class="flex items-center justify-between pt-4 border-t border-border/50">
+      <div class="flex items-center justify-between gap-2 pt-4 border-t border-border p-6">
         <button
           type="button"
           onclick="backToStep1()"
@@ -427,7 +446,7 @@ $authData  = $authUser ? publicUserPayload($authUser) : null;
           type="button"
           id="btn-finish"
           onclick="finishQuestionnaire()"
-          class="inline-flex items-center justify-center h-11 px-8 rounded-lg bg-red hover:bg-[#ff3048] text-white text-[13px] font-bold tracking-wide transition-all active:scale-95 shadow-[0_0_20px_rgba(239,35,60,0.35)] cursor-pointer gap-2"
+          class="inline-flex items-center justify-center h-11 px-3 py-2 rounded-lg bg-red hover:bg-[#ff3048] text-white text-[13px] font-bold tracking-wide transition-all active:scale-95 shadow-[0_0_20px_rgba(239,35,60,0.35)] cursor-pointer gap-2"
         >
           <i class="ph-bold ph-check-circle text-base"></i>
           <span>Selesaikan & Mulai Mabar</span>
