@@ -279,9 +279,9 @@ document.addEventListener("DOMContentLoaded", () => {
           <button
             id="btn-reset-filter-sesi"
             type="button"
-            class="px-4 py-2 rounded-md border border-border bg-card-alt text-[12px] font-semibold text-white hover:border-muted transition-colors cursor-pointer"
+            class="px-4 py-2 bg-red rounded-md  bg-card-alt text-[12px] font-semibold text-white hover:bg-red-bright transition-colors cursor-pointer"
           >
-            Reset Filter
+            Reset Semua Filter
           </button>
         </div>
       `;

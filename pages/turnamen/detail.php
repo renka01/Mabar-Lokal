@@ -22,8 +22,8 @@ if ($pdo instanceof PDO) {
 
 if (!$turnamen) {
     ?>
-    <div class="flex flex-1 overflow-hidden w-full max-w-[1600px] mx-auto px-4 lg:px-8 gap-6">
-      <main class="flex-1 min-w-0 overflow-y-auto hide-scrollbar flex flex-col items-center justify-center py-12 px-4">
+    <div class="flex flex-1 overflow-hidden w-full max-w-[1600px] mx-auto px-4 lg:px-8 gap-6 items-start mt-8">
+      <main class="flex-1 min-w-0 overflow-y-auto hide-scrollbar flex flex-col items-center justify-center mt-6 py-12 px-4">
         <div class="max-w-md w-full rounded-xl border border-border bg-card p-8 text-center shadow-xl">
           <div class="mx-auto mb-4 h-16 w-16 rounded-full bg-card-alt border border-border flex items-center justify-center text-3xl text-muted">
             <i class="ph ph-trophy"></i>
