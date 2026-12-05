@@ -73,7 +73,7 @@
           class="w-full rounded-md border p-3 text-[13px] text-white outline-none transition-colors resize-none leading-relaxed flex-1"
           style="background-color: #111b28; border-color: #253142; min-height: 140px;"
           placeholder="Tulis aturan khusus sesi mabar kamu di sini (pisahkan per baris)...&#10;Contoh:&#10;No Toxic & No Blaming&#10;AFK / Cancel Sepihak Kick Langsung&#10;Wajib Konfirmasi Kehadiran"
-        ><?= htmlspecialchars(implode("\n", $sesi['aturan_sesi'])) ?></textarea>
+         maxlength="500"><?= htmlspecialchars(implode("\n", $sesi['aturan_sesi'])) ?></textarea>
         <span class="text-[10px] mt-1.5 block" style="color: #9ba5b4;">
           Aturan ini akan tampil di kartu 'Aturan Sesi' di lobby. Kosongkan jika tidak ada aturan khusus.
         </span>
@@ -118,7 +118,7 @@
           class="h-11 w-full rounded-md border text-[13px] text-white outline-none transition-colors"
           style="background-color: #111b28; border-color: #253142; padding: 0 14px;"
           placeholder="Contoh: 15:00"
-        />
+         maxlength="10"/>
       </div>
 
       <div>
@@ -133,7 +133,7 @@
           class="h-11 w-full rounded-md border text-[13px] text-white outline-none transition-colors"
           style="background-color: #111b28; border-color: #253142; padding: 0 14px;"
           placeholder="Contoh: 20:00"
-        />
+         maxlength="10"/>
       </div>
 
       <div>
@@ -148,7 +148,7 @@
           class="h-11 w-full rounded-md border text-[13px] text-muted outline-none cursor-not-allowed"
           style="background-color: #0d1622; border-color: #253142; padding: 0 14px;"
           title="Alihkan Host melalui menu titik tiga anggota di tab Lobby"
-        />
+         maxlength="255"/>
       </div>
     </div>
 
@@ -217,7 +217,7 @@
                 placeholder="<?= htmlspecialchars($f['placeholder'] ?? 'Boleh dikosongkan') ?>"
                 class="h-11 w-full rounded-md border text-[13px] text-white outline-none transition-colors"
                 style="background-color: #111b28; border-color: #253142; padding: 0 14px;"
-              />
+               maxlength="255"/>
             <?php endif; ?>
           </div>
         <?php endforeach; ?>

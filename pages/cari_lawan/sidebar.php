@@ -124,7 +124,7 @@
         type="text"
         placeholder="Masukkan nama tim kamu"
         class="h-11 w-full rounded-md border border-border bg-card-alt px-3 text-[13px] text-white outline-none transition-colors focus:border-red placeholder:text-muted hover:border hover:border-red  hover:text-white"
-      />
+       maxlength="40"/>
     </div>
 
     <!-- Game / Olahraga Select Component -->

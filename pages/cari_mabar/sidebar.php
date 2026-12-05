@@ -124,7 +124,7 @@
               type="text"
               placeholder="Masukkan nama sesi"
               class="h-11 w-full rounded-md border border-border bg-card-alt px-3 text-[13px] text-white outline-none transition-colors focus:border-red placeholder:text-muted"
-            />
+             maxlength="50"/>
           </div>
 
           <!-- Kebutuhan Slot Pemain (Stepper Flexbox Anti-Overlap) -->

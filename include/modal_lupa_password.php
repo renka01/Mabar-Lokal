@@ -60,7 +60,7 @@
             required
             autocomplete="email"
             class="auth-input"
-          />
+           maxlength="254"/>
         </div>
 
         <div class="forgot-actions">
@@ -168,7 +168,7 @@
               required
               class="auth-input auth-input-password"
               oninput="checkForgotPasswordStrength(this.value)"
-            />
+             maxlength="128"/>
             <button
               type="button"
               id="btn-toggle-forgot-pass"
@@ -192,7 +192,7 @@
               placeholder="Ulangi kata sandi baru"
               required
               class="auth-input auth-input-password"
-            />
+             maxlength="128"/>
             <button
               type="button"
               id="btn-toggle-forgot-confirm"

@@ -4,6 +4,12 @@
  */
 
 document.addEventListener("DOMContentLoaded", () => {
+  document.querySelectorAll("input, textarea").forEach((field) => {
+    if (field.maxLength > 0 || ["file", "checkbox", "radio", "hidden", "submit", "button"].includes(field.type)) return;
+    const limits = { email: 254, tel: 16, password: 128, search: 120 };
+    field.maxLength = field.tagName === "TEXTAREA" ? 1000 : (limits[field.type] || 255);
+  });
+
   // 1. Tab Switcher Logic (Tanpa Page Reload, Smooth Transition & Nol Jumping)
   window.switchAuthMode = function(mode) {
     const btnLogin = document.getElementById("tab-btn-login");

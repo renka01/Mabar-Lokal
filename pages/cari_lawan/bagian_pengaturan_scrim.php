@@ -33,7 +33,7 @@ $settingTime = trim($jadwalParts[1] ?? '') ?: '20:30 WIB';
         id="scrim-setting-team-name"
         type="text"
         value="<?= htmlspecialchars($scrim['nama_tim'], ENT_QUOTES, 'UTF-8') ?>"
-        maxlength="120"
+        maxlength="50"
         required
         class="scrim-modal-input"
       />
@@ -101,7 +101,7 @@ $settingTime = trim($jadwalParts[1] ?? '') ?: '20:30 WIB';
         <input
           id="scrim-setting-venue"
           type="text"
-          maxlength="90"
+          maxlength="60"
           value="<?= htmlspecialchars($scrim['lokasi']) ?>"
           placeholder="Contoh: Server SG / Discord atau Lapangan Viva"
           class="scrim-modal-input"
@@ -127,7 +127,7 @@ $settingTime = trim($jadwalParts[1] ?? '') ?: '20:30 WIB';
           <input
             id="scrim-setting-room-id"
             type="text"
-            maxlength="50"
+            maxlength="40"
             value="<?= htmlspecialchars($scrim['room_id'] ?? '', ENT_QUOTES, 'UTF-8') ?>"
             placeholder="Contoh: VCT-SBY-8821"
             class="scrim-modal-input"
@@ -158,7 +158,7 @@ $settingTime = trim($jadwalParts[1] ?? '') ?: '20:30 WIB';
       <textarea
         id="scrim-setting-notes"
         rows="3"
-        maxlength="100"
+        maxlength="300"
         class="scrim-modal-textarea"
       ><?= htmlspecialchars($scrim['catatan']) ?></textarea>
     </div>

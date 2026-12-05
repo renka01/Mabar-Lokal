@@ -245,16 +245,16 @@ document.addEventListener("DOMContentLoaded", () => {
 
       const activeCreateCat = document.querySelector('#sidebar-buat-turnamen .turnamen-filter.active')?.dataset.category || "esports";
       const isOlahraga = activeCreateCat === "olahraga";
-
+      const categoryWrapper = document.querySelector(
+        `#sidebar-buat-turnamen .${isOlahraga ? "sport" : "game"}-dropdown-wrapper`
+      );
+      const selectedOption = categoryWrapper?.querySelector(".dropdown-option.active");
+      const customGameInput = categoryWrapper?.querySelector(".dropdown-other-input");
       let gameVal = "";
-      if (isOlahraga) {
-        const sportEl = document.querySelector("#sidebar-buat-turnamen .sport-dropdown-wrapper .dropdown-value");
-        if (sportEl && !sportEl.textContent.includes("Pilih")) gameVal = sportEl.textContent.trim();
-        else gameVal = "Futsal";
-      } else {
-        const gameEl = document.querySelector("#sidebar-buat-turnamen .game-dropdown-wrapper .dropdown-value");
-        if (gameEl && !gameEl.textContent.includes("Pilih")) gameVal = gameEl.textContent.trim();
-        else gameVal = "Valorant";
+      if (selectedOption?.dataset.name === "__other__") {
+        gameVal = customGameInput?.value.trim() || "";
+      } else if (selectedOption) {
+        gameVal = selectedOption.dataset.name || selectedOption.textContent.trim();
       }
 
       if (!namaVal) {
@@ -268,6 +268,19 @@ document.addEventListener("DOMContentLoaded", () => {
         }
         return;
       }
+
+      if (!gameVal) {
+        const dropdownToggle = categoryWrapper?.querySelector(".dropdown-toggle");
+        dropdownToggle?.classList.add("border-red");
+        dropdownToggle?.click();
+        customGameInput?.classList.remove("hidden");
+        customGameInput?.focus();
+        if (typeof window.tampilkanNotifikasi === "function") {
+          window.tampilkanNotifikasi("Silakan pilih game atau olahraga terlebih dahulu!", "error");
+        }
+        return;
+      }
+      categoryWrapper?.querySelector(".dropdown-toggle")?.classList.remove("border-red");
 
       const prevHtml = btnBuatTurnamen.innerHTML;
       btnBuatTurnamen.disabled = true;

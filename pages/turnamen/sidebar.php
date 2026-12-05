@@ -112,7 +112,7 @@
         id="input-nama-turnamen"
         placeholder="Masukkan nama turnamen"
         class="h-11 w-full rounded-md border border-border bg-card-alt px-3 text-[13px] text-white outline-none transition-colors focus:border-red placeholder:text-muted hover:border hover:border-red  hover:text-white"
-      />
+       maxlength="50"/>
     </div>
 
     <div class="game-dropdown-wrapper mt-3">
@@ -147,7 +147,7 @@
               placeholder="dd/mm/yy"
               class="flatpickr-date w-full bg-transparent text-[12px] text-muted outline-none cursor-pointer"
               readonly
-            />
+             maxlength="10"/>
             <i class="date-icon ph ph-calendar text-muted text-sm shrink-0"></i>
           </div>
         </div>
@@ -161,7 +161,7 @@
               placeholder="dd/mm/yy"
               class="flatpickr-date w-full bg-transparent text-[12px] text-muted outline-none cursor-pointer"
               readonly
-            />
+             maxlength="10"/>
             <i class="date-icon ph ph-calendar text-muted text-sm shrink-0"></i>
           </div>
         </div>
@@ -177,7 +177,7 @@
         id="input-prize-turnamen"
         placeholder="Contoh: Rp500.000"
         class="h-11 w-full rounded-md border border-border bg-card-alt px-3 text-[13px] text-white outline-none transition-colors focus:border-red placeholder:text-muted hover:border hover:border-red  hover:text-white"
-      />
+       maxlength="50"/>
     </div>
 
     <div class="flex flex-col gap-2 mt-4">

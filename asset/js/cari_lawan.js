@@ -369,14 +369,27 @@ document.addEventListener("DOMContentLoaded", () => {
       const formatVal = document.getElementById("scrim-post-format")?.value || "BO3";
       const isEsports = activeCreateCategory === "esports";
 
+      const categoryWrapper = isEsports ? createGameSelect : createSportSelect;
+      const selectedOption = categoryWrapper?.querySelector(".dropdown-option.active");
+      const customGameInput = categoryWrapper?.querySelector(".dropdown-other-input");
       let gameVal = "";
-      if (isEsports) {
-        const gameValEl = document.querySelector(".scrim-create-game-select .dropdown-value");
-        gameVal = gameValEl && !gameValEl.classList.contains("text-muted") ? gameValEl.textContent.trim() : "Valorant";
-      } else {
-        const sportValEl = document.querySelector(".scrim-create-sport-select .dropdown-value");
-        gameVal = sportValEl && !sportValEl.classList.contains("text-muted") ? sportValEl.textContent.trim() : "Futsal";
+
+      if (selectedOption?.dataset.name === "__other__") {
+        gameVal = customGameInput?.value.trim() || "";
+      } else if (selectedOption) {
+        gameVal = selectedOption.dataset.name || selectedOption.textContent.trim();
       }
+
+      if (!gameVal) {
+        const dropdownToggle = categoryWrapper?.querySelector(".dropdown-toggle");
+        dropdownToggle?.classList.add("border-red");
+        dropdownToggle?.click();
+        customGameInput?.classList.remove("hidden");
+        customGameInput?.focus();
+        notif("Silakan pilih game atau olahraga terlebih dahulu!", "error");
+        return;
+      }
+      categoryWrapper?.querySelector(".dropdown-toggle")?.classList.remove("border-red");
 
       const cityInput = document.querySelector("#sidebar-buat-scrim .city-combobox-input");
       const kotaVal = cityInput && cityInput.value.trim() ? cityInput.value.trim() : (isEsports ? "Online" : "Kota Malang");

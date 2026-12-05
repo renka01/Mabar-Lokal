@@ -198,7 +198,7 @@ $initialMode = isset($_GET['mode']) && $_GET['mode'] === 'register' ? 'register'
                 placeholder="nama@email.com"
                 required
                 class="auth-input"
-              />
+               maxlength="254"/>
             </div>
 
             <!-- Field: Kata Sandi -->
@@ -223,7 +223,7 @@ $initialMode = isset($_GET['mode']) && $_GET['mode'] === 'register' ? 'register'
                   placeholder="Masukkan kata sandi anda"
                   required
                   class="auth-input auth-input-password"
-                />
+                 maxlength="128"/>
                 <button
                   type="button"
                   id="btn-toggle-password"
@@ -304,7 +304,7 @@ $initialMode = isset($_GET['mode']) && $_GET['mode'] === 'register' ? 'register'
                   placeholder="Nama lengkap / panggilan"
                   required
                   class="auth-input"
-                />
+                 maxlength="50"/>
               </div>
 
               <div class="flex flex-col gap-1">
@@ -315,7 +315,7 @@ $initialMode = isset($_GET['mode']) && $_GET['mode'] === 'register' ? 'register'
                   placeholder="nama@email.com"
                   required
                   class="auth-input"
-                />
+                 maxlength="254"/>
               </div>
             </div>
 
@@ -354,7 +354,7 @@ $initialMode = isset($_GET['mode']) && $_GET['mode'] === 'register' ? 'register'
                     required
                     autocomplete="off"
                     class="auth-input pr-9 cursor-pointer"
-                  />
+                   maxlength="100"/>
                   <i id="reg-kota-caret" class="ph ph-caret-down absolute right-3 text-muted pointer-events-none transition-transform duration-200"></i>
                 </div>
                 <!-- Floating City Dropdown List (Solid Opaque, Searchable Live) -->
@@ -377,7 +377,7 @@ $initialMode = isset($_GET['mode']) && $_GET['mode'] === 'register' ? 'register'
                     required
                     class="auth-input auth-input-password"
                     oninput="checkPasswordStrength(this.value)"
-                  />
+                   maxlength="128"/>
                   <button
                     type="button"
                     id="btn-toggle-reg-pass"
@@ -402,7 +402,7 @@ $initialMode = isset($_GET['mode']) && $_GET['mode'] === 'register' ? 'register'
                     placeholder="Ulangi kata sandi"
                     required
                     class="auth-input auth-input-password"
-                  />
+                   maxlength="128"/>
                   <button
                     type="button"
                     id="btn-toggle-reg-confirm"

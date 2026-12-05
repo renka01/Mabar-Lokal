@@ -783,7 +783,7 @@ $posterSrc      = htmlspecialchars(resolveMediaUrl($posterRelative, $basePath), 
                 required
                 value="<?= htmlspecialchars($turnamen['judul']) ?>"
                 class="h-11 w-full rounded-md border border-border bg-card-alt px-3 text-[13px] text-white outline-none transition-colors focus:border-red"
-              />
+               maxlength="50"/>
             </div>
 
             <!-- Tanggal Pelaksanaan -->
@@ -797,7 +797,7 @@ $posterSrc      = htmlspecialchars(resolveMediaUrl($posterRelative, $basePath), 
                 required
                 value="<?= htmlspecialchars($turnamen['tanggal']) ?>"
                 class="h-11 w-full rounded-md border border-border bg-card-alt px-3 text-[13px] text-white outline-none transition-colors focus:border-red"
-              />
+               maxlength="10"/>
             </div>
 
             <!-- Kota -->
@@ -811,7 +811,7 @@ $posterSrc      = htmlspecialchars(resolveMediaUrl($posterRelative, $basePath), 
                 required
                 value="<?= htmlspecialchars($turnamen['kota']) ?>"
                 class="h-11 w-full rounded-md border border-border bg-card-alt px-3 text-[13px] text-white outline-none transition-colors focus:border-red"
-              />
+               maxlength="60"/>
             </div>
 
             <!-- Lokasi Venue / Server -->
@@ -824,7 +824,7 @@ $posterSrc      = htmlspecialchars(resolveMediaUrl($posterRelative, $basePath), 
                 id="edit-trn-lokasi"
                 value="<?= htmlspecialchars($turnamen['lokasi'] ?? 'Arena Komunitas') ?>"
                 class="h-11 w-full rounded-md border border-border bg-card-alt px-3 text-[13px] text-white outline-none transition-colors focus:border-red"
-              />
+               maxlength="60"/>
             </div>
 
             <!-- Deskripsi Turnamen -->
@@ -836,7 +836,7 @@ $posterSrc      = htmlspecialchars(resolveMediaUrl($posterRelative, $basePath), 
                 id="edit-trn-desc"
                 rows="3"
                 class="w-full rounded-md border border-border bg-card-alt p-3 text-[13px] text-white outline-none transition-colors focus:border-red resize-none"
-              ><?= htmlspecialchars($turnamen['deskripsi'] ?? '') ?></textarea>
+               maxlength="500"><?= htmlspecialchars($turnamen['deskripsi'] ?? '') ?></textarea>
             </div>
           </div>
         </div>
@@ -859,7 +859,7 @@ $posterSrc      = htmlspecialchars(resolveMediaUrl($posterRelative, $basePath), 
                 required
                 value="<?= htmlspecialchars($turnamen['prize']) ?>"
                 class="h-11 w-full rounded-md border border-border bg-card-alt px-3 text-[13px] text-[#F9A826] font-bold outline-none transition-colors focus:border-red"
-              />
+               maxlength="30"/>
             </div>
 
             <div class="flex flex-col gap-1.5">
@@ -871,7 +871,7 @@ $posterSrc      = htmlspecialchars(resolveMediaUrl($posterRelative, $basePath), 
                 id="edit-trn-biaya"
                 value="<?= htmlspecialchars($turnamen['biaya'] ?? 'Gratis') ?>"
                 class="h-11 w-full rounded-md border border-border bg-card-alt px-3 text-[13px] text-white outline-none transition-colors focus:border-red"
-              />
+               maxlength="30"/>
             </div>
 
             <div class="flex flex-col gap-1.5">
@@ -883,7 +883,7 @@ $posterSrc      = htmlspecialchars(resolveMediaUrl($posterRelative, $basePath), 
                 id="edit-trn-j1"
                 value="60% Total Hadiah + Trophy"
                 class="h-11 w-full rounded-md border border-border bg-card-alt px-3 text-[13px] text-white outline-none transition-colors focus:border-red"
-              />
+               maxlength="60"/>
             </div>
 
             <div class="flex flex-col gap-1.5">
@@ -895,7 +895,7 @@ $posterSrc      = htmlspecialchars(resolveMediaUrl($posterRelative, $basePath), 
                 id="edit-trn-j2"
                 value="30% Total Hadiah + Medali"
                 class="h-11 w-full rounded-md border border-border bg-card-alt px-3 text-[13px] text-white outline-none transition-colors focus:border-red"
-              />
+               maxlength="60"/>
             </div>
           </div>
         </div>
@@ -972,7 +972,7 @@ $posterSrc      = htmlspecialchars(resolveMediaUrl($posterRelative, $basePath), 
                 id="edit-trn-rules"
                 rows="3"
                 class="w-full rounded-md border border-border bg-card-alt p-3 text-[13px] text-white outline-none transition-colors focus:border-red resize-none"
-              >No Toxic & No Blaming&#10;Hadir di room tanding 15 menit sebelum match&#10;Dilarang menggunakan cheat / engine ilegal</textarea>
+               maxlength="500">No Toxic & No Blaming&#10;Hadir di room tanding 15 menit sebelum match&#10;Dilarang menggunakan cheat / engine ilegal</textarea>
             </div>
           </div>
         </div>
@@ -1108,7 +1108,7 @@ $posterSrc      = htmlspecialchars(resolveMediaUrl($posterRelative, $basePath), 
                 required
                 placeholder="cth. Surabaya Wolves Alpha"
                 class="h-11 w-full rounded-md border border-border bg-card-alt px-3 text-[13px] text-white outline-none transition-colors focus:border-red placeholder:text-muted"
-              />
+               maxlength="40"/>
             </div>
 
             <div class="flex flex-col gap-2" id="reg-team-city-wrap">
@@ -1130,7 +1130,7 @@ $posterSrc      = htmlspecialchars(resolveMediaUrl($posterRelative, $basePath), 
                 required
                 placeholder="cth. Rian Pratama"
                 class="h-11 w-full rounded-md border border-border bg-card-alt px-3 text-[13px] text-white outline-none transition-colors focus:border-red placeholder:text-muted"
-              />
+               maxlength="50"/>
             </div>
 
             <div class="flex flex-col gap-2">
@@ -1143,7 +1143,7 @@ $posterSrc      = htmlspecialchars(resolveMediaUrl($posterRelative, $basePath), 
                 required
                 placeholder="cth. 0812-3456-7890"
                 class="h-11 w-full rounded-md border border-border bg-card-alt px-3 text-[13px] text-white outline-none transition-colors focus:border-red placeholder:text-muted"
-              />
+               maxlength="16"/>
             </div>
           </div>
 
@@ -1170,7 +1170,7 @@ $posterSrc      = htmlspecialchars(resolveMediaUrl($posterRelative, $basePath), 
                     required
                     placeholder="Pemain 1 (Kapten)"
                     class="w-full bg-transparent text-[13px] text-white font-semibold outline-none placeholder:text-muted"
-                  />
+                   maxlength="24"/>
                 </div>
               </div>
 
@@ -1186,7 +1186,7 @@ $posterSrc      = htmlspecialchars(resolveMediaUrl($posterRelative, $basePath), 
                     required
                     placeholder="Pemain 2 (IGN)"
                     class="w-full bg-transparent text-[13px] text-white outline-none placeholder:text-muted"
-                  />
+                   maxlength="24"/>
                 </div>
               </div>
 
@@ -1202,7 +1202,7 @@ $posterSrc      = htmlspecialchars(resolveMediaUrl($posterRelative, $basePath), 
                     required
                     placeholder="Pemain 3 (IGN)"
                     class="w-full bg-transparent text-[13px] text-white outline-none placeholder:text-muted"
-                  />
+                   maxlength="24"/>
                 </div>
               </div>
 
@@ -1218,7 +1218,7 @@ $posterSrc      = htmlspecialchars(resolveMediaUrl($posterRelative, $basePath), 
                     required
                     placeholder="Pemain 4 (IGN)"
                     class="w-full bg-transparent text-[13px] text-white outline-none placeholder:text-muted"
-                  />
+                   maxlength="24"/>
                 </div>
               </div>
 
@@ -1234,7 +1234,7 @@ $posterSrc      = htmlspecialchars(resolveMediaUrl($posterRelative, $basePath), 
                     required
                     placeholder="Pemain 5 (IGN)"
                     class="w-full bg-transparent text-[13px] text-white outline-none placeholder:text-muted"
-                  />
+                   maxlength="24"/>
                 </div>
               </div>
             </div>
@@ -1249,7 +1249,7 @@ $posterSrc      = htmlspecialchars(resolveMediaUrl($posterRelative, $basePath), 
               id="reg-notes"
               placeholder="cth. Roster kami siap standby 30 menit sebelum jadwal match."
               class="h-11 w-full rounded-md border border-border bg-card-alt px-3 text-[13px] text-white outline-none transition-colors focus:border-red placeholder:text-muted"
-            />
+             maxlength="300"/>
           </div>
 
           <div class="pt-3 border-t border-border/50 flex justify-end">

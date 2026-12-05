@@ -56,7 +56,7 @@
         class="chat-input-field"
         placeholder="Tulis pesan..."
         autocomplete="off"
-      />
+       maxlength="500"/>
       <button
         type="submit"
         class="chat-send-btn"

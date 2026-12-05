@@ -2,6 +2,32 @@ requestAnimationFrame(() => {
   document.documentElement.classList.add("loaded");
 });
 
+// Batasi panjang input teks pada seluruh halaman dan jalankan validasi native
+// browser juga saat form dikirim oleh handler JavaScript.
+(() => {
+  const applyFormConstraints = (root = document) => {
+    root.querySelectorAll("input, textarea").forEach((field) => {
+      if (field.maxLength > 0 || field.type === "file" || field.type === "checkbox" || field.type === "radio" || field.type === "hidden" || field.type === "submit" || field.type === "button") return;
+      const limits = { email: 254, tel: 16, password: 128, search: 120 };
+      field.maxLength = field.tagName === "TEXTAREA" ? 1000 : (limits[field.type] || 255);
+    });
+  };
+
+  applyFormConstraints();
+  document.addEventListener("submit", (event) => {
+    const form = event.target;
+    if (form instanceof HTMLFormElement && !form.checkValidity()) {
+      event.preventDefault();
+      form.reportValidity();
+    }
+  }, true);
+  new MutationObserver((mutations) => {
+    mutations.forEach((mutation) => mutation.addedNodes.forEach((node) => {
+      if (node instanceof Element) applyFormConstraints(node);
+    }));
+  }).observe(document.documentElement, { childList: true, subtree: true });
+})();
+
 document.querySelectorAll("[data-logout-confirm]").forEach((link) => {
   link.addEventListener("click", async (e) => {
     e.preventDefault();

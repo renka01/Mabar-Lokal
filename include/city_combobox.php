@@ -12,7 +12,7 @@
       class="city-combobox-input w-full bg-transparent text-[13px] text-white outline-none placeholder:text-muted"
       placeholder="Cari kota..."
       autocomplete="off"
-    />
+     maxlength="60"/>
     <i class="ph ph-caret-down ml-1 shrink-0 text-muted city-combobox-caret" style="transition: transform 0.2s ease;"></i>
   </div>
   <ul

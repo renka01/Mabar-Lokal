@@ -50,7 +50,7 @@
         <input
           id="input-challenger-team"
           type="text"
-          maxlength="20"
+          maxlength="40"
           required
           placeholder="cth. Surabaya Wolves Alpha"
           class="scrim-modal-input"
@@ -64,7 +64,7 @@
         <input
           id="input-challenger-contact"
           type="text"
-          maxlength="20"
+          maxlength="40"
           required
           placeholder="cth. 0812-3456-7890 atau username#1234"
           class="scrim-modal-input"

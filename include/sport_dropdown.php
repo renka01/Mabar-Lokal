@@ -121,5 +121,5 @@ $gamesList = [
     class="dropdown-other-input hidden h-11 w-full rounded-md border border-border bg-card-alt px-3 text-[13px] text-white outline-none transition-colors focus:border-red placeholder:text-muted"
     placeholder="Ketik nama game / olahraga..."
     data-for="<?= $_dropdownId; ?>"
-  />
+   maxlength="40"/>
 </div>

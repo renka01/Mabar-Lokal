@@ -110,7 +110,7 @@ $profileAvatar = $profileLoggedIn ? resolveMediaUrl($profileUser['avatar_path'] 
               name="nama"
               value="<?= htmlspecialchars($profileName, ENT_QUOTES, 'UTF-8') ?>"
               class="w-full h-11 rounded-md border border-border bg-card-alt px-3.5 pr-10 text-[13px] text-white outline-none transition-colors focus:border-muted placeholder:text-muted"
-            />
+             maxlength="50"/>
             <button
               type="button"
               onclick="document.getElementById('input-nama').focus();"
@@ -133,7 +133,7 @@ $profileAvatar = $profileLoggedIn ? resolveMediaUrl($profileUser['avatar_path'] 
               value="<?= htmlspecialchars($profileEmail, ENT_QUOTES, 'UTF-8') ?>"
               placeholder="nama@email.com"
               class="w-full h-11 rounded-md border border-border bg-card-alt px-3.5 pr-10 text-[13px] text-white outline-none transition-colors focus:border-muted placeholder:text-muted"
-            />
+             maxlength="254"/>
             <button
               type="button"
               onclick="document.getElementById('input-email').focus();"
@@ -155,7 +155,7 @@ $profileAvatar = $profileLoggedIn ? resolveMediaUrl($profileUser['avatar_path'] 
               name="lokasi"
               value="<?= htmlspecialchars($profileCity, ENT_QUOTES, 'UTF-8') ?>"
               class="w-full h-11 rounded-md border border-border bg-card-alt px-3.5 pr-10 text-[13px] text-white outline-none transition-colors focus:border-muted placeholder:text-muted"
-            />
+             maxlength="60"/>
             <button
               type="button"
               onclick="document.getElementById('input-lokasi').focus();"
@@ -179,7 +179,7 @@ $profileAvatar = $profileLoggedIn ? resolveMediaUrl($profileUser['avatar_path'] 
               value="<?= htmlspecialchars($profilePhone, ENT_QUOTES, 'UTF-8') ?>"
               placeholder="08123456789"
               class="w-full h-11 rounded-md border border-border bg-card-alt px-3.5 pr-10 text-[13px] text-white outline-none transition-colors focus:border-muted placeholder:text-muted"
-            />
+             maxlength="16"/>
             <button
               type="button"
               onclick="document.getElementById('input-nohp').focus();"

@@ -152,7 +152,7 @@ if ($isLoggedIn) {
                 <input
                     id="search-input"
                     class="w-full bg-transparent text-[13px] text-white outline-none placeholder:text-muted"
-                    placeholder="<?= ($activePage ?? '') === 'tournaments' ? 'Cari turnamen, game, atau kota' : 'Cari pemain, tim, atau sesi' ?>" />
+                    placeholder="<?= ($activePage ?? '') === 'tournaments' ? 'Cari turnamen, game, atau kota' : 'Cari pemain, tim, atau sesi' ?>"  maxlength="60"/>
             </div>
 
             <!-- (Profil icon) Right Nav -->
