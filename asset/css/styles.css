@@ -2557,6 +2557,461 @@ input.no-spinners {
   }
 }
 
+@media (max-width: 639px) {
+  #scrim-detail-main {
+    gap: 20px;
+    padding-top: 16px;
+    padding-bottom: 16px;
+  }
+
+  .featured-match-card {
+    padding: 16px !important;
+  }
+
+  .featured-match-card > .relative.flex {
+    gap: 16px !important;
+  }
+
+  .featured-match-card > .relative.flex > .grid {
+    width: 64px;
+    height: 64px;
+    padding: 8px;
+    font-size: 34px;
+  }
+
+  .featured-match-card > .pointer-events-none {
+    margin-right: 0;
+    opacity: 0.08;
+    transform: translateY(-50%) scale(0.85);
+  }
+
+  .featured-match-card h2 {
+    font-size: 24px;
+    line-height: 1.1;
+  }
+
+  .featured-match-card p {
+    max-width: 100%;
+    overflow-wrap: anywhere;
+    word-break: break-word;
+  }
+
+  .featured-match-card .featured-challenge-btn {
+    width: 100%;
+  }
+
+  #scrim-grid .scrim-card-item {
+    padding: 16px;
+  }
+
+  #scrim-grid .scrim-card-item > div:first-child > div:first-child {
+    display: grid;
+    grid-template-columns: 48px minmax(0, 1fr) auto;
+    align-items: start;
+    gap: 10px;
+  }
+
+  #scrim-grid .scrim-card-item > div:first-child > div:first-child > div:nth-child(2) {
+    min-width: 0;
+  }
+
+  #scrim-grid .scrim-card-item > div:first-child > div:first-child > div:nth-child(2) > div:first-child {
+    flex-wrap: wrap;
+    gap: 4px 6px;
+  }
+
+  #scrim-grid .scrim-card-item > div:last-child {
+    flex-wrap: wrap;
+    gap: 12px;
+  }
+
+  #scrim-detail-main > article {
+    padding: 16px !important;
+  }
+
+  #scrim-detail-main > article > .relative.flex {
+    gap: 16px;
+  }
+
+  #scrim-detail-main > article > .relative.flex > .flex.items-center.gap-5 {
+    flex-direction: column;
+    align-items: stretch;
+    gap: 14px;
+  }
+
+  #scrim-detail-main > article > .relative.flex > .flex.items-center.gap-5 > div:first-child {
+    width: 64px !important;
+    height: 64px !important;
+    min-width: 64px !important;
+    min-height: 64px !important;
+    max-width: 64px !important;
+    max-height: 64px !important;
+  }
+
+  #detail-scrim-team-name {
+    overflow: visible;
+    text-overflow: clip;
+    white-space: normal;
+    overflow-wrap: anywhere;
+  }
+
+  #scrim-detail-main > article > .relative.flex > .flex.flex-col.items-center {
+    align-self: stretch;
+    width: 100%;
+  }
+
+  #scrim-detail-main > article > .relative.flex > .flex.flex-col.items-center > button {
+    width: 100%;
+  }
+
+  #scrim-detail-main > .flex.gap-6.border-b {
+    gap: 16px;
+    overflow-x: auto;
+    white-space: nowrap;
+    scrollbar-width: none;
+  }
+
+  #scrim-detail-main > .flex.gap-6.border-b::-webkit-scrollbar {
+    display: none;
+  }
+
+  #scrim-detail-main .scrim-detail-tab {
+    flex-shrink: 0;
+  }
+}
+
+@media (max-width: 639px) {
+  #featured-match {
+    padding: 16px !important;
+  }
+
+  #featured-match > .relative.flex {
+    gap: 16px !important;
+  }
+
+  #featured-match #featured-icon-box {
+    width: 64px;
+    height: 64px;
+    padding: 8px;
+    font-size: 34px;
+  }
+
+  #featured-match #featured-watermark {
+    opacity: 0.08 !important;
+    transform: translateY(-50%) scale(0.85);
+  }
+
+  #featured-match #featured-title {
+    font-size: 24px;
+    line-height: 1.1;
+    overflow-wrap: anywhere;
+  }
+
+  #featured-match #featured-desc {
+    max-width: 100%;
+    overflow-wrap: anywhere;
+    word-break: break-word;
+  }
+
+  #featured-match > .relative.flex > .flex.flex-col.items-center {
+    width: 100%;
+    flex-direction: row;
+    justify-content: space-between;
+    gap: 12px;
+    padding: 12px 0 0;
+    border-top: 1px solid rgba(37, 49, 66, 0.55);
+  }
+
+  #featured-match #featured-join-btn {
+    width: 100%;
+  }
+
+  #featured-match > .relative.flex > .flex.flex-col.items-center > div:last-child {
+    width: min(58%, 190px);
+    margin-top: 0;
+  }
+
+  #featured-match #featured-slot-count {
+    font-size: 28px;
+    margin-bottom: 0;
+  }
+
+  #featured-match #featured-slot-count > span {
+    font-size: 20px;
+  }
+
+  #sessions .session-card {
+    padding: 16px;
+  }
+
+  #sessions .session-card > div:first-child {
+    display: grid;
+    grid-template-columns: 48px minmax(0, 1fr) auto;
+    align-items: start;
+    gap: 10px;
+  }
+
+  #sessions .session-card > div:first-child > div:nth-child(2) {
+    min-width: 0;
+  }
+
+  #sessions .session-card > div:first-child > div:nth-child(2) > div:first-child {
+    flex-wrap: wrap;
+    gap: 4px 6px;
+  }
+
+  #sessions .session-card > div:nth-child(2) {
+    flex-wrap: wrap;
+    gap: 12px;
+  }
+
+  #sessions .session-card > div:nth-child(2) > div:first-child {
+    min-width: 0;
+    flex: 1 1 160px;
+  }
+
+  #sessions .session-card > div:nth-child(2) > div:last-child {
+    flex: 1 1 112px;
+  }
+
+  #sessions .session-card .join-session {
+    width: 100%;
+    min-height: 40px;
+  }
+
+  #sesi-main-container {
+    gap: 20px;
+    padding-top: 16px;
+    padding-bottom: 16px;
+  }
+
+  #sesi-main-container > article {
+    padding: 16px !important;
+  }
+
+  #sesi-main-container > article > .relative.flex > .flex.items-center.gap-5 {
+    flex-direction: column;
+    align-items: stretch;
+    gap: 14px;
+  }
+
+  #sesi-main-container > article > .relative.flex > .flex.items-center.gap-5 > div:first-child {
+    width: 64px !important;
+    height: 64px !important;
+    min-width: 64px !important;
+    min-height: 64px !important;
+    max-width: 64px !important;
+    max-height: 64px !important;
+  }
+
+  #header-nama-display {
+    overflow: visible;
+    text-overflow: clip;
+    white-space: normal;
+    overflow-wrap: anywhere;
+  }
+
+  #header-kota-display,
+  #header-desc-display {
+    overflow-wrap: anywhere;
+    word-break: break-word;
+  }
+
+  #sesi-main-container > article > .relative.flex > .flex.flex-col.items-center {
+    align-self: stretch;
+    width: 100%;
+  }
+
+  #sesi-main-container > article > .relative.flex > .flex.flex-col.items-center > button {
+    width: 100%;
+  }
+
+  #section-unggulan .tournament-card-item {
+    padding: 16px !important;
+  }
+
+  #section-unggulan .tournament-card-item h3 {
+    white-space: normal;
+    overflow-wrap: anywhere;
+  }
+
+  #section-akandatang .tournament-card-item,
+  #section-berlangsung .tournament-card-item {
+    display: grid !important;
+    grid-template-columns: 48px minmax(0, 1fr);
+    align-items: start !important;
+    gap: 12px !important;
+    padding: 14px !important;
+  }
+
+  #section-akandatang .tournament-card-item > div:first-child,
+  #section-berlangsung .tournament-card-item > div:first-child {
+    width: 48px;
+    height: 48px;
+  }
+
+  #section-akandatang .tournament-card-item > div:nth-child(2),
+  #section-berlangsung .tournament-card-item > div:nth-child(2) {
+    width: auto;
+    min-width: 0;
+  }
+
+  #section-akandatang .tournament-card-item > div:nth-child(3),
+  #section-berlangsung .tournament-card-item > div:nth-child(3) {
+    display: grid;
+    grid-column: 1 / -1;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 10px 8px;
+    width: 100%;
+  }
+
+  #section-akandatang .tournament-card-item > a,
+  #section-berlangsung .tournament-card-item > a {
+    grid-column: 1 / -1;
+    width: 100%;
+    margin: 0;
+  }
+
+  #tournament-detail-page > main {
+    gap: 20px;
+    padding-top: 16px;
+    padding-bottom: 16px;
+  }
+
+  #tournament-detail-page > main > article {
+    padding: 16px !important;
+  }
+
+  #tournament-detail-page > main > article > .relative.flex {
+    gap: 16px;
+  }
+
+  #tournament-detail-page > main > article > .relative.flex > .flex.items-center.gap-5 {
+    flex-direction: column;
+    align-items: stretch;
+    gap: 14px;
+  }
+
+  #detail-trn-poster-box {
+    width: min(100%, 220px) !important;
+    height: auto !important;
+    aspect-ratio: 4 / 3;
+  }
+
+  #header-trn-title {
+    overflow: visible;
+    text-overflow: clip;
+    white-space: normal;
+    overflow-wrap: anywhere;
+  }
+
+  #header-trn-title + .flex.items-center.gap-3 {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 8px;
+  }
+
+  #header-trn-title + .flex.items-center.gap-3 > span:nth-child(2),
+  #header-trn-title + .flex.items-center.gap-3 > span:nth-child(4) {
+    display: none;
+  }
+
+  #header-trn-title + .flex.items-center.gap-3 > span {
+    max-width: 100%;
+    overflow-wrap: anywhere;
+  }
+
+  #tournament-detail-page > main > article > .relative.flex > .flex.flex-col.items-center {
+    align-self: stretch;
+    align-items: flex-start !important;
+    width: 100%;
+    padding-top: 14px;
+  }
+
+  #header-trn-prize {
+    max-width: 100%;
+    font-size: 24px;
+    overflow-wrap: anywhere;
+  }
+
+  #tournament-detail-page > main > article > .relative.flex > .flex.flex-col.items-center > div:last-child {
+    width: 100%;
+  }
+
+  #tournament-detail-page > main > article > .relative.flex > .flex.flex-col.items-center .btn-trn-action {
+    width: 100%;
+  }
+
+  #tournament-detail-page > main > .flex.gap-6.border-b {
+    gap: 16px;
+  }
+
+  #tournament-detail-page .trn-nav-tab {
+    flex-shrink: 0;
+  }
+}
+
+@media (min-width: 1024px) and (max-width: 1399px) {
+  #section-unggulan .trn-grid-3col {
+    grid-template-columns: minmax(0, 1fr) !important;
+  }
+
+  #section-akandatang .tournament-card-item,
+  #section-berlangsung .tournament-card-item {
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 12px !important;
+    padding: 14px !important;
+  }
+
+  #section-akandatang .tournament-card-item > div:first-child,
+  #section-berlangsung .tournament-card-item > div:first-child {
+    width: 48px;
+    height: 48px;
+  }
+
+  #section-akandatang .tournament-card-item > div:nth-child(2),
+  #section-berlangsung .tournament-card-item > div:nth-child(2) {
+    width: auto;
+    min-width: 170px;
+    flex: 1 1 190px;
+  }
+
+  #section-akandatang .tournament-card-item > div:nth-child(2) > div:first-child,
+  #section-berlangsung .tournament-card-item > div:nth-child(2) > div:first-child {
+    flex-wrap: wrap;
+    gap: 6px 8px;
+  }
+
+  #section-akandatang .tournament-card-item > div:nth-child(2) h3,
+  #section-berlangsung .tournament-card-item > div:nth-child(2) h3 {
+    font-size: 14px;
+  }
+
+  #section-akandatang .tournament-card-item > div:nth-child(3),
+  #section-berlangsung .tournament-card-item > div:nth-child(3) {
+    width: auto;
+    min-width: 0;
+    flex: 1 1 380px;
+    flex-shrink: 1 !important;
+    flex-wrap: wrap !important;
+    justify-content: flex-start;
+    gap: 12px !important;
+  }
+
+  #section-akandatang .tournament-card-item > div:nth-child(3) > div,
+  #section-berlangsung .tournament-card-item > div:nth-child(3) > div {
+    white-space: nowrap;
+  }
+
+  #section-akandatang .tournament-card-item > a,
+  #section-berlangsung .tournament-card-item > a {
+    width: auto;
+    margin: 0;
+    flex: 0 0 auto;
+  }
+}
+
 @media (prefers-reduced-motion: reduce) {
   .scrim-roster-action,
   .scrim-empty-action {
