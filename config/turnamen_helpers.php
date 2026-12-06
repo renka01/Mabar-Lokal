@@ -1,6 +1,18 @@
 <?php
 require_once __DIR__ . '/mabar_helpers.php';
 
+if (!function_exists('turnamenFormatPrize')) {
+    function turnamenFormatPrize(string $prize): string
+    {
+        $prize = trim($prize);
+        if ($prize !== '' && preg_match('/^\d+$/D', $prize)) {
+            return 'Rp' . number_format((float) $prize, 0, ',', '.');
+        }
+
+        return $prize;
+    }
+}
+
 if (!function_exists('turnamenFormatRow')) {
     function turnamenFormatRow(array $row): array
     {
@@ -57,7 +69,7 @@ if (!function_exists('turnamenFormatRow')) {
             'kota'            => (string) ($row['city'] ?: 'Malang'),
             'lokasi'          => (string) ($row['location'] ?: 'Arena Komunitas'),
             'tanggal'         => (string) ($row['schedule_text'] ?: 'Pekan Ini'),
-            'prize'           => (string) ($row['prize_pool'] ?: 'Gratis'),
+            'prize'           => turnamenFormatPrize((string) ($row['prize_pool'] ?: 'Gratis')),
             'biaya'           => (string) ($row['fee_label'] ?: 'Gratis'),
             'max_teams'       => $maxTeams,
             'registered_count'=> $regCount,
