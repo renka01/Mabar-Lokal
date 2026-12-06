@@ -2835,8 +2835,8 @@ input.no-spinners {
     overflow-wrap: anywhere;
   }
 
-  #section-akandatang .tournament-card-item,
-  #section-berlangsung .tournament-card-item {
+  #section-akandatang .tournament-card-item:not(.hidden),
+  #section-berlangsung .tournament-card-item:not(.hidden) {
     display: grid !important;
     grid-template-columns: 48px minmax(0, 1fr);
     align-items: start !important;
@@ -2943,11 +2943,19 @@ input.no-spinners {
   }
 
   #tournament-detail-page > main > .flex.gap-6.border-b {
-    gap: 16px;
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 4px 8px;
+    overflow: visible;
   }
 
   #tournament-detail-page .trn-nav-tab {
-    flex-shrink: 0;
+    min-width: 0;
+    min-height: 44px;
+    padding: 8px 6px;
+    white-space: normal;
+    text-align: left;
+    line-height: 1.35;
   }
 }
 
