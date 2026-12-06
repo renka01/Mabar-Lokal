@@ -105,10 +105,10 @@ html.loaded #chat-sidebar > .chat-shell {
 
   html.chat-mobile-open #chat-sidebar {
     position: fixed;
-    inset: 0;
-    top: 76px;
+    inset: 76px 0 0;
     width: 100% !important;
     height: calc(100vh - 76px);
+    height: calc(100dvh - 76px);
     padding: 12px !important;
     margin: 0 !important;
     z-index: 8500;
@@ -123,6 +123,7 @@ html.loaded #chat-sidebar > .chat-shell {
     width: min(360px, 100%) !important;
     min-width: 0 !important;
     height: 100%;
+    min-height: 0;
     transform: none !important;
     opacity: 1 !important;
   }
