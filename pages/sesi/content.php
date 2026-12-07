@@ -226,9 +226,11 @@ foreach ($pesertaLobby as $p) {
               type="button"
               id="btn-keluar-sesi"
               data-action="leave"
-              class="text-[11px] font-semibold text-muted hover:text-red transition-colors cursor-pointer"
+              class="session-cancel-request cursor-pointer"
+              aria-label="Batalkan Permintaan"
+              title="Batalkan Permintaan"
             >
-              Batalkan Permintaan
+              <i class="ph-bold ph-trash" aria-hidden="true"></i>
             </button>
           </div>
         <?php else: ?>

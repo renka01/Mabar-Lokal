@@ -2298,6 +2298,34 @@ input.no-spinners {
   outline-offset: 2px;
 }
 
+.session-cancel-request {
+  display: inline-flex;
+  width: 36px;
+  min-width: 36px;
+  height: 36px;
+  align-items: center;
+  justify-content: center;
+  padding: 0;
+  border: 1px solid rgba(239, 35, 60, 0.35);
+  border-radius: 6px;
+  background: rgba(239, 35, 60, 0.08);
+  color: #ff6472;
+  font-size: 16px;
+  line-height: 1;
+  transition: color 0.15s ease, background-color 0.15s ease, border-color 0.15s ease;
+}
+
+.session-cancel-request:hover {
+  border-color: #ef233c;
+  background: #ef233c;
+  color: #ffffff;
+}
+
+.session-cancel-request:focus-visible {
+  outline: 2px solid #ef233c;
+  outline-offset: 2px;
+}
+
 .scrim-player-row-item {
   display: flex;
   align-items: center;
