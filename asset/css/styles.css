@@ -3568,11 +3568,63 @@ input.no-spinners {
 }
 
 .trn-organizer-settings-badge {
+  display: inline-flex;
   flex: 0 0 auto;
   max-width: 50%;
+  min-height: 30px;
+  align-items: center;
+  padding: 5px 12px;
+  border: 1px solid rgba(239, 35, 60, 0.4);
+  background: rgba(239, 35, 60, 0.08);
+  color: #ff6472;
+  font-size: 11px;
   margin-left: auto;
   line-height: 1.25;
-  text-align: right;
+  text-align: center;
+  justify-content: center;
+  white-space: normal;
+}
+
+.trn-team-action-button {
+  min-height: 36px;
+  padding-right: 12px;
+  padding-left: 12px;
+  border-width: 1px;
+  border-style: solid;
+}
+
+.trn-team-action-accept {
+  border-color: #19d66b;
+  background: rgba(25, 214, 107, 0.1);
+  color: #19d66b;
+}
+
+.trn-team-action-accept:hover {
+  border-color: #19d66b;
+  background: #19d66b;
+  color: #06160d;
+}
+
+.trn-team-action-accept:focus-visible {
+  outline: 2px solid #19d66b;
+  outline-offset: 2px;
+}
+
+.trn-team-action-reject {
+  border-color: rgba(239, 35, 60, 0.45);
+  background: rgba(239, 35, 60, 0.08);
+  color: #ff6472;
+}
+
+.trn-team-action-reject:hover {
+  border-color: #ef233c;
+  background: #ef233c;
+  color: #ffffff;
+}
+
+.trn-team-action-reject:focus-visible {
+  outline: 2px solid #ef233c;
+  outline-offset: 2px;
 }
 
 .trn-hero-card {

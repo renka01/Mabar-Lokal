@@ -753,7 +753,7 @@ $posterSrc      = htmlspecialchars(resolveMediaUrl($posterRelative, $basePath), 
               <button
                 type="button"
                 onclick="verifikasiTimHost(this, <?= (int) $pt['id'] ?>, '<?= addslashes($pt['nama']) ?>', true)"
-                class="inline-flex items-center justify-center h-9 px-4 rounded-md border border-emerald-500 text-emerald-400 bg-emerald-500/10 hover:bg-emerald-500 hover:text-white text-xs font-bold transition-all cursor-pointer gap-1.5"
+                class="trn-team-action-button trn-team-action-accept inline-flex items-center justify-center h-9 px-3 rounded-md border text-xs font-semibold transition-all cursor-pointer gap-1.5"
               >
                 <i class="ph-bold ph-check"></i>
                 <span>Terima Tim</span>
@@ -761,7 +761,7 @@ $posterSrc      = htmlspecialchars(resolveMediaUrl($posterRelative, $basePath), 
               <button
                 type="button"
                 onclick="verifikasiTimHost(this, <?= (int) $pt['id'] ?>, '<?= addslashes($pt['nama']) ?>', false)"
-                class="inline-flex items-center justify-center h-9 px-3 rounded-md border border-border bg-card-alt text-muted hover:border-red hover:text-red text-xs font-semibold transition-all cursor-pointer gap-1"
+                class="trn-team-action-button trn-team-action-reject inline-flex items-center justify-center h-9 px-3 rounded-md border text-xs font-semibold transition-all cursor-pointer gap-1.5"
               >
                 <i class="ph-bold ph-x"></i>
                 <span>Tolak</span>
