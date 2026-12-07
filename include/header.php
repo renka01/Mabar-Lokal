@@ -345,7 +345,7 @@ if ($isLoggedIn) {
                         <?php else: ?>
                         <a
                             href="<?= $basePath ?>pages/auth.php"
-                            class="flex items-center gap-2.5 px-3 py-2 rounded-md text-[13px] text-green/90 hover:text-green hover:bg-green/10 transition-colors group"
+                            class="profile-login-link flex items-center gap-2.5 px-3 py-2 rounded-md text-[13px] transition-colors group"
                             role="menuitem"
                         >
                             <i class="ph ph-sign-in text-base group-hover:translate-x-0.5 transition-transform"></i>

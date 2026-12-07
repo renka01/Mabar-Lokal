@@ -329,6 +329,21 @@ html.loaded #chat-sidebar > .chat-shell {
   animation: dropdownPop 0.2s cubic-bezier(0.16, 1, 0.3, 1) forwards;
 }
 
+#profile-dropdown-menu .profile-login-link {
+  color: #ef233c;
+  cursor: pointer;
+}
+
+#profile-dropdown-menu .profile-login-link:hover {
+  color: #ef233c;
+  background-color: rgba(239, 35, 60, 0.1);
+}
+
+#profile-dropdown-menu .profile-login-link:focus-visible {
+  outline: 2px solid #ef233c;
+  outline-offset: 1px;
+}
+
 @keyframes dropdownPop {
   from {
     opacity: 0;
