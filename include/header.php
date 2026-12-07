@@ -40,7 +40,7 @@ if ($isLoggedIn) {
     <title>Mabar Lokal - <?= htmlspecialchars($pageTitle, ENT_QUOTES, 'UTF-8') ?></title>
     <link rel="icon" type="image/svg+xml" href="<?= $basePath ?>asset/icon/Logo1.svg" />
     <link rel="shortcut icon" type="image/svg+xml" href="<?= $basePath ?>asset/icon/Logo1.svg" />
-    <link rel="stylesheet" href="<?= $basePath ?>asset/css/output.css" />
+    <link rel="stylesheet" href="<?= $basePath ?>asset/css/output.css?v=<?= filemtime(__DIR__ . '/../asset/css/output.css') ?>" />
     <link rel="stylesheet" href="<?= $basePath ?>asset/css/styles.css?v=<?= time() ?>" />
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
