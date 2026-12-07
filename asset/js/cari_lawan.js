@@ -14,7 +14,7 @@ document.addEventListener("DOMContentLoaded", () => {
     }
   }
 
-  let activeFilterCategory = "esports";
+  let activeFilterCategory = "all";
   const filterCatBtns = document.querySelectorAll(".scrim-filter-cat");
   const gameSelectWrapper = document.querySelector(".scrim-game-select");
   const sportSelectWrapper = document.querySelector(".scrim-sport-select");
@@ -26,19 +26,19 @@ document.addEventListener("DOMContentLoaded", () => {
         b.classList.add("border-border", "text-muted");
       });
 
-      const cat = btn.dataset.category;
+      const cat = btn.dataset.category || "all";
       activeFilterCategory = cat;
 
-      if (cat === "esports") {
-        btn.classList.add("border-red", "bg-card-alt", "text-white");
-        btn.classList.remove("border-border", "text-muted");
-        if (gameSelectWrapper) gameSelectWrapper.classList.remove("hidden");
-        if (sportSelectWrapper) sportSelectWrapper.classList.add("hidden");
-      } else {
+      if (cat === "olahraga") {
         btn.classList.add("border-[#19d66b]", "bg-card-alt", "text-white");
         btn.classList.remove("border-border", "text-muted");
         if (gameSelectWrapper) gameSelectWrapper.classList.add("hidden");
         if (sportSelectWrapper) sportSelectWrapper.classList.remove("hidden");
+      } else {
+        btn.classList.add("border-red", "bg-card-alt", "text-white");
+        btn.classList.remove("border-border", "text-muted");
+        if (gameSelectWrapper) gameSelectWrapper.classList.remove("hidden");
+        if (sportSelectWrapper) sportSelectWrapper.classList.add("hidden");
       }
 
       jalankanFilter();
@@ -181,10 +181,10 @@ document.addEventListener("DOMContentLoaded", () => {
 
     // Ambil game yang sedang dipilih dari dropdown (jika ada)
     let selectedGame = "";
-    if (activeFilterCategory === "esports") {
-      selectedGame = nilaiFilter(gameSelectWrapper);
-    } else {
+    if (activeFilterCategory === "olahraga") {
       selectedGame = nilaiFilter(sportSelectWrapper);
+    } else {
+      selectedGame = nilaiFilter(gameSelectWrapper);
     }
 
     // Ambil kota yang dipilih
@@ -206,8 +206,8 @@ document.addEventListener("DOMContentLoaded", () => {
 
       let match = true;
 
-      // 1. Kategori (Esports vs Olahraga)
-      if (cardCategory !== activeFilterCategory) {
+      // 1. Kategori (Semua vs Esports vs Olahraga)
+      if (activeFilterCategory !== "all" && cardCategory !== activeFilterCategory) {
         match = false;
       }
 
@@ -215,12 +215,13 @@ document.addEventListener("DOMContentLoaded", () => {
       if (match && activeTimeTab !== "semua") {
         if (activeTimeTab === "hari_ini" && cardHari !== "hari_ini") match = false;
         if (activeTimeTab === "weekend" && cardHari !== "weekend") match = false;
+        if (activeTimeTab === "akan_datang" && cardHari !== "weekend" && cardHari !== "lainnya") match = false;
         if (activeTimeTab === "online" && cardTipe !== "online") match = false;
         if (activeTimeTab === "offline" && cardTipe !== "offline") match = false;
       }
 
       // 3. Jadwal Minggu Ini
-      if (match && onlyThisWeek && cardHari !== "hari_ini" && cardHari !== "minggu_ini") {
+      if (match && onlyThisWeek && cardHari !== "hari_ini" && cardHari !== "weekend" && cardHari !== "minggu_ini") {
         match = false;
       }
 
@@ -304,7 +305,7 @@ document.addEventListener("DOMContentLoaded", () => {
     clearTimeout(searchDebounce);
     searchDebounce = null;
     if (mingguIniCheckbox) mingguIniCheckbox.checked = false;
-    activeFilterCategory = "esports";
+    activeFilterCategory = "all";
     activeTimeTab = "semua";
 
     filterCatBtns.forEach((btn) => {
@@ -393,6 +394,7 @@ document.addEventListener("DOMContentLoaded", () => {
 
       const cityInput = document.querySelector("#sidebar-buat-scrim .city-combobox-input");
       const kotaVal = cityInput && cityInput.value.trim() ? cityInput.value.trim() : (isEsports ? "Online" : "Kota Malang");
+      const dayCatVal = document.getElementById("scrim-post-day-cat")?.value || "hari_ini";
 
       const prevHtml = btnPostOpenScrim.innerHTML;
       btnPostOpenScrim.disabled = true;
@@ -408,7 +410,8 @@ document.addEventListener("DOMContentLoaded", () => {
             team_name: teamName,
             game: gameVal,
             format_short: formatVal,
-            city: kotaVal
+            city: kotaVal,
+            day_category: dayCatVal
           })
         });
         const data = await res.json();

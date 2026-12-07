@@ -11,10 +11,7 @@ $turnamenAkanDatang  = $groupedTurnamen['akandatang'];
 $turnamenBerlangsung = $groupedTurnamen['berlangsung'];
 $turnamenSelesai     = $groupedTurnamen['selesai'];
 $semuaTurnamenKosong = empty($turnamenUnggulan) && empty($turnamenAkanDatang) && empty($turnamenBerlangsung) && empty($turnamenSelesai);
-$jumlahTurnamenEsports = count(array_filter(
-    array_merge($turnamenUnggulan, $turnamenAkanDatang, $turnamenBerlangsung, $turnamenSelesai),
-    static fn (array $t): bool => ($t['kategori'] ?? 'esports') === 'esports'
-));
+$jumlahTurnamenTotal = count($turnamenUnggulan) + count($turnamenAkanDatang) + count($turnamenBerlangsung) + count($turnamenSelesai);
 ?>
 
 <main class="flex-1 min-w-0 overflow-y-auto hide-scrollbar flex flex-col gap-6 py-6">
@@ -42,7 +39,7 @@ $jumlahTurnamenEsports = count(array_filter(
     </div>
 
     <div class="text-[12px] text-muted">
-      Menampilkan <span id="turnamen-filtered-count"><?= $jumlahTurnamenEsports ?></span> turnamen
+      Menampilkan <span id="turnamen-filtered-count"><?= $jumlahTurnamenTotal ?></span> turnamen
     </div>
 
     <!-- Quick Status Badge -->

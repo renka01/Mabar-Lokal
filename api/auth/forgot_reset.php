@@ -11,6 +11,7 @@ $newPassword = (string) ($input['new_password'] ?? '');
 if ($email === '' || !filter_var($email, FILTER_VALIDATE_EMAIL)) {
     jsonError('Alamat email tidak valid.', 422);
 }
+validateMaxLength($email, 150, 'Alamat email');
 
 if ($resetToken === '') {
     jsonError('Token verifikasi tidak ditemukan. Ulangi proses verifikasi OTP.', 422);
@@ -19,6 +20,7 @@ if ($resetToken === '') {
 if (strlen($newPassword) < 6) {
     jsonError('Kata sandi baru minimal harus 6 karakter.', 422);
 }
+validateMaxLength($newPassword, 128, 'Kata sandi baru');
 
 try {
     $pdo = getDB();

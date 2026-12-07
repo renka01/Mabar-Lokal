@@ -21,14 +21,16 @@ $maxTeams = max(4, min(32, (int) ($input['max_teams'] ?? 16)));
 if ($title === '' || mb_strlen($title) < 3) {
     jsonError('Nama turnamen minimal 3 karakter.', 422);
 }
-if (mb_strlen($title) > 180) {
-    $title = mb_substr($title, 0, 180);
-}
+validateMaxLength($title, 50, 'Nama turnamen');
+validateMaxLength($game, 80, 'Nama game / olahraga');
+validateMaxLength($schedule, 60, 'Tanggal pelaksanaan');
+validateMaxLength($prize, 50, 'Total hadiah (Prize Pool)');
 
 $isOlahraga = $category === 'olahraga';
 if ($city === '' || str_contains(strtolower($city), 'bebas')) {
     $city = $isOlahraga ? ($user['city'] ?: 'Kota Malang') : 'Malang';
 }
+validateMaxLength($city, 60, 'Kota');
 if ($schedule === '') {
     $schedule = 'Pekan Ini';
 }

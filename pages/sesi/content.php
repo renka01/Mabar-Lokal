@@ -10,6 +10,7 @@ $pdo       = tryGetDB();
 $dbSession = null;
 
 if ($pdo instanceof PDO) {
+  mabarCleanupExpiredSessions($pdo);
   if ($paramId !== '') {
     $dbSession = mabarFindSession($pdo, $paramId);
   } else {
@@ -50,14 +51,17 @@ $themeColor    = $isOlahraga ? '#19d66b' : '#ef233c';
 $themeTextOnBg = $isOlahraga ? '#06160d' : '#ffffff';
 $themeGlow     = $isOlahraga ? 'rgba(25, 214, 107, 0.15)' : 'rgba(239, 35, 60, 0.15)';
 
-$pesertaLobby = mabarFetchParticipants($pdo, $sessionId);
+$pesertaLobby    = mabarFetchParticipants($pdo, $sessionId);
+$pendingRequests = mabarFetchPendingRequests($pdo, $sessionId);
 
 $currentUserId  = currentUserId();
 $participantIds = array_map(fn($p) => (int) $p['user_id'], $pesertaLobby);
+$pendingUserIds = array_map(fn($p) => (int) $p['user_id'], $pendingRequests);
 
 $isHost    = ($currentUserId !== null && $currentUserId === (int) $dbSession['host_user_id']);
 $isMember  = (!$isHost && $currentUserId !== null && in_array($currentUserId, $participantIds, true));
-$isVisitor = (!$isHost && !$isMember);
+$isPending = (!$isHost && !$isMember && $currentUserId !== null && in_array($currentUserId, $pendingUserIds, true));
+$isVisitor = (!$isHost && !$isMember && !$isPending);
 if (!$isHost) {
   $initialTab = 'lobby';
 }
@@ -213,6 +217,20 @@ foreach ($pesertaLobby as $p) {
           >
             Keluar Sesi
           </button>
+        <?php elseif ($isPending): ?>
+          <div class="flex flex-col items-end gap-1.5">
+            <span class="inline-flex items-center justify-center h-10 px-5 rounded-md text-[12px] font-bold border border-amber-500/40 bg-amber-500/15 text-amber-300">
+              <i class="ph-bold ph-clock mr-1.5"></i> Menunggu Persetujuan Host
+            </span>
+            <button
+              type="button"
+              id="btn-keluar-sesi"
+              data-action="leave"
+              class="text-[11px] font-semibold text-muted hover:text-red transition-colors cursor-pointer"
+            >
+              Batalkan Permintaan
+            </button>
+          </div>
         <?php else: ?>
           <?php
             $gabungBtnClass = $isFull

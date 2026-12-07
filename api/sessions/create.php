@@ -18,13 +18,12 @@ $city  = trim((string) ($input['city'] ?? ''));
 if ($title === '' || mb_strlen($title) < 3) {
     jsonError('Nama sesi minimal 3 karakter.', 422);
 }
-if (mb_strlen($title) > 50) {
-    $title = mb_substr($title, 0, 50);
-}
+validateMaxLength($title, 50, 'Nama sesi');
 
 if ($game === '') {
     jsonError('Harap pilih game atau cabang olahraga.', 422);
 }
+validateMaxLength($game, 80, 'Nama game / olahraga');
 
 if ($category === 'olahraga') {
     if ($city === '' || str_contains(strtolower($city), 'online')) {
@@ -35,6 +34,7 @@ if ($category === 'olahraga') {
         $city = 'Online';
     }
 }
+validateMaxLength($city, 60, 'Kota');
 
 $maxAllowed = mabarGameCapacity($game, $category);
 $maxSlot    = (int) ($input['max_slot'] ?? $maxAllowed);
@@ -45,9 +45,7 @@ $placeLabel = $category === 'olahraga'
     : (strtolower($city) === 'online' ? 'Online (Server Indo)' : "Online / {$city}");
 
 $description = trim((string) ($input['description'] ?? ''));
-if (mb_strlen($description) > 250) {
-    $description = mb_substr($description, 0, 250);
-}
+validateMaxLength($description, 120, 'Deskripsi sesi');
 
 $mode = $category === 'olahraga'
     ? (in_array(strtolower($game), ['futsal', 'basket'], true) ? '5v5' : 'Fun Game')
@@ -59,6 +57,41 @@ $slug = ($category === 'olahraga' ? 'ol-' : 'es-') . bin2hex(random_bytes(4));
 
 try {
     $pdo = getDB();
+    mabarCleanupExpiredSessions($pdo);
+
+    $uid = (int) $user['id'];
+
+    $hostCheck = $pdo->prepare("
+        SELECT slug, title
+        FROM mabar_sessions
+        WHERE host_user_id = ? AND status IN ('open', 'full', 'ongoing')
+        LIMIT 1
+    ");
+    $hostCheck->execute([$uid]);
+    if ($existingHost = $hostCheck->fetch()) {
+        jsonError(
+            sprintf('Anda sudah memiliki sesi aktif "%s". Selesaikan atau batalkan sesi tersebut sebelum membuat sesi baru.', $existingHost['title']),
+            409
+        );
+    }
+
+    $inSessionCheck = $pdo->prepare("
+        SELECT s.slug, s.title
+        FROM mabar_participants mp
+        JOIN mabar_sessions s ON s.id = mp.session_id
+        WHERE mp.user_id = ?
+          AND mp.role IN ('host', 'member')
+          AND s.status IN ('open', 'full', 'ongoing')
+        LIMIT 1
+    ");
+    $inSessionCheck->execute([$uid]);
+    if ($activeJoined = $inSessionCheck->fetch()) {
+        jsonError(
+            sprintf('Anda sedang tergabung di sesi "%s". Keluar dari sesi tersebut terlebih dahulu sebelum membuat sesi baru.', $activeJoined['title']),
+            409
+        );
+    }
+
     $pdo->beginTransaction();
 
     $stmt = $pdo->prepare("

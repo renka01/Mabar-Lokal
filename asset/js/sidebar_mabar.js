@@ -94,7 +94,7 @@ document.addEventListener("DOMContentLoaded", () => {
           const kotaHint = card.querySelector("#buat-sesi-kota-hint");
           const cityInput = card.querySelector(".city-combobox-input");
 
-          if (category === "esports") {
+          if (category === "esports" || category === "all") {
             gameWrapper?.classList.remove("hidden");
             sportWrapper?.classList.add("hidden");
             if (kotaHint) {
@@ -103,7 +103,7 @@ document.addEventListener("DOMContentLoaded", () => {
             }
             updateBuatSesiSlotLimit("Valorant", false);
             if (cityInput && (!cityInput.value || cityInput.value.includes("lapangan"))) {
-              cityInput.placeholder = "Online / Cari kota (Opsional)...";
+              cityInput.placeholder = category === "all" ? "Cari kota..." : "Online / Cari kota (Opsional)...";
             }
           } else if (category === "olahraga") {
             gameWrapper?.classList.add("hidden");
@@ -157,11 +157,11 @@ document.addEventListener("DOMContentLoaded", () => {
         const sportWrapper = card.querySelector(".sport-dropdown-wrapper");
         const cityInput = card.querySelector(".city-combobox-input");
 
-        if (category === "esports") {
+        if (category === "esports" || category === "all") {
           gameWrapper?.classList.remove("hidden");
           sportWrapper?.classList.add("hidden");
           if (cityInput && (!cityInput.value || cityInput.value.includes("lapangan"))) {
-            cityInput.placeholder = "Online / Cari kota (Opsional)...";
+            cityInput.placeholder = category === "all" ? "Cari kota..." : "Online / Cari kota (Opsional)...";
           }
         } else if (category === "olahraga") {
           gameWrapper?.classList.add("hidden");

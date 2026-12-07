@@ -8,7 +8,7 @@ document.addEventListener("DOMContentLoaded", () => {
   let searchDebounce = null;
 
   if (timeTabs.length && tournamentCards.length && sidebar) {
-    let activeCategory = sidebar.querySelector(".turnamen-filter.active")?.dataset.category || "esports";
+    let activeCategory = sidebar.querySelector(".turnamen-filter.active")?.dataset.category || "all";
     let activeTab = document.querySelector(".tournament-time-tab.active")?.dataset.tab || "semua";
     const categoryButtons = sidebar.querySelectorAll('.turnamen-filter[data-filter-group="category"]');
     const gameWrapper = sidebar.querySelector(".game-dropdown-wrapper");
@@ -97,7 +97,7 @@ document.addEventListener("DOMContentLoaded", () => {
         let match = true;
 
         if (statusByTab[activeTab] && card.dataset.status !== statusByTab[activeTab]) match = false;
-        if (match && card.dataset.kategori !== activeCategory) match = false;
+        if (match && activeCategory !== "all" && card.dataset.kategori !== activeCategory) match = false;
         if (match && selectedGame && !cardGame.includes(selectedGame)) match = false;
         if (match && onlineOnly && !cardPlace.includes("online")) match = false;
         if (match && selectedCity && !cardCity.includes(selectedCity)) match = false;
@@ -120,7 +120,7 @@ document.addEventListener("DOMContentLoaded", () => {
       if (searchInput) searchInput.value = "";
       clearTimeout(searchDebounce);
       searchDebounce = null;
-      activeCategory = "esports";
+      activeCategory = "all";
       activeTab = "semua";
       resetDropdown(gameWrapper);
       resetDropdown(sportWrapper);
@@ -146,7 +146,7 @@ document.addEventListener("DOMContentLoaded", () => {
         tab.classList.toggle("text-muted", !active);
       });
 
-      const defaultCategory = sidebar.querySelector('.turnamen-filter[data-category="esports"]');
+      const defaultCategory = sidebar.querySelector('.turnamen-filter[data-category="all"]') || sidebar.querySelector('.turnamen-filter[data-category="esports"]');
       if (defaultCategory) defaultCategory.click();
       else filterTournaments();
 
@@ -844,17 +844,29 @@ window.submitPendaftaranTurnamen = async function (e) {
   const contactInput = document.getElementById("reg-captain-contact");
   const cityInput    = document.getElementById("reg-team-city") || document.querySelector("#reg-team-city-wrap .city-combobox-input");
 
-  const r1 = document.getElementById("reg-roster-1")?.value.trim() || captainInput?.value.trim() || "Kapten";
-  const r2 = document.getElementById("reg-roster-2")?.value.trim() || "";
-  const r3 = document.getElementById("reg-roster-3")?.value.trim() || "";
-  const r4 = document.getElementById("reg-roster-4")?.value.trim() || "";
-  const r5 = document.getElementById("reg-roster-5")?.value.trim() || "";
-  const roster = [r1, r2, r3, r4, r5].filter(Boolean);
+  const rosterInputs = [...document.querySelectorAll('[data-roster-input="1"]')];
+  const roster = rosterInputs.length > 0
+    ? rosterInputs.map((el) => el.value.trim()).filter(Boolean)
+    : [
+        document.getElementById("reg-roster-1")?.value.trim() || captainInput?.value.trim() || "Kapten",
+        document.getElementById("reg-roster-2")?.value.trim() || "",
+        document.getElementById("reg-roster-3")?.value.trim() || "",
+        document.getElementById("reg-roster-4")?.value.trim() || "",
+        document.getElementById("reg-roster-5")?.value.trim() || ""
+      ].filter(Boolean);
 
   const teamName    = teamInput?.value.trim() || "";
   const captainName = captainInput?.value.trim() || "";
   const contact     = contactInput?.value.trim() || "";
-  const teamCity    = cityInput?.value.trim() || "Kota Malang";
+  const teamCity    = cityInput?.value.trim() || "";
+
+  if (!teamCity || teamCity.toLowerCase().includes("online") || teamCity.toLowerCase().includes("bebas")) {
+    cityInput?.focus();
+    if (typeof window.tampilkanNotifikasi === "function") {
+      window.tampilkanNotifikasi("Pilih kota / kabupaten domisili asli tim (tidak boleh Online).", "error");
+    }
+    return;
+  }
 
   const btn = document.getElementById("btn-submit-reg-trn");
   const prevHtml = btn ? btn.innerHTML : "";
@@ -943,7 +955,7 @@ document.addEventListener("DOMContentLoaded", () => {
   const savedLocationRaw = (authUser?.city || "").trim();
 
   const normalizeCityOption = (loc) => {
-    if (!loc || loc.toLowerCase() === "jawa timur") return "";
+    if (!loc || loc.toLowerCase() === "jawa timur" || loc.toLowerCase().includes("online") || loc.toLowerCase().includes("bebas")) return "";
     const kotaList = ["Surabaya", "Malang", "Kediri", "Blitar", "Madiun", "Mojokerto", "Probolinggo", "Pasuruan", "Batu"];
     const foundKota = kotaList.find((c) => c.toLowerCase() === loc.toLowerCase());
     if (foundKota) return "Kota " + foundKota;
@@ -1014,6 +1026,9 @@ window.simpanPengaturanTurnamenHost = async function (e) {
   const kotaInput    = document.getElementById("edit-trn-kota");
   const lokasiInput  = document.getElementById("edit-trn-lokasi");
   const prizeInput   = document.getElementById("edit-trn-prize");
+  const biayaInput   = document.getElementById("edit-trn-biaya");
+  const j1Input      = document.getElementById("edit-trn-j1");
+  const j2Input      = document.getElementById("edit-trn-j2");
   const descInput    = document.getElementById("edit-trn-desc");
   const formatInput  = document.getElementById("edit-trn-format");
 
@@ -1035,6 +1050,9 @@ window.simpanPengaturanTurnamenHost = async function (e) {
         city: kotaInput?.value.trim() || "",
         location: lokasiInput?.value.trim() || "",
         prize_pool: prizeInput?.value.trim() || "",
+        fee_label: biayaInput?.value.trim() || "Gratis",
+        prize_j1: j1Input?.value.trim() || "",
+        prize_j2: j2Input?.value.trim() || "",
         format_label: formatInput?.value || "",
         description: descInput?.value.trim() || ""
       })
@@ -1081,7 +1099,7 @@ window.simpanPengaturanTurnamenHost = async function (e) {
 // ══════════════════════════════════════════════════════════════
 // MODAL PROFIL PEMAIN TURNAMEN (INTERAKSI KLIK ROSTER / KAPTEN)
 // ══════════════════════════════════════════════════════════════
-window.bukaProfilPemainTurnamen = function (nama, rank, isCaptain, teamNama, kota, isSelf) {
+window.bukaProfilPemainTurnamen = function (nama, rank, isCaptain, teamNama, kota, isSelf, avatarUrl = "", targetUserId = 0) {
   const modal = document.getElementById("modal-player-profile");
   if (!modal) return;
 
@@ -1094,22 +1112,25 @@ window.bukaProfilPemainTurnamen = function (nama, rank, isCaptain, teamNama, kot
   const modalPlayerAvatarIcon = document.getElementById("modal-player-avatar-icon");
   const modalPlayerInterests = document.getElementById("modal-player-interests");
 
-  const savedUserName = (localStorage.getItem("mabar_profile_name") || "Wawan").trim();
-  const savedUserAvatarRaw = localStorage.getItem("mabar_profile_avatar");
-  const savedUserAvatar = savedUserAvatarRaw && typeof window.mabarResolveAsset === "function"
-    ? window.mabarResolveAsset(savedUserAvatarRaw)
-    : savedUserAvatarRaw;
+  const authUser = window.MABAR_AUTH?.authenticated ? window.MABAR_AUTH.user : null;
+  const savedUserName = (authUser?.name || localStorage.getItem("mabar_profile_name") || "Pemain").trim();
+  const savedUserAvatarRaw = authUser?.avatar_path || localStorage.getItem("mabar_profile_avatar") || "";
   const cleanNama = String(nama || "").replace(/\s*\(You\)\s*$/i, "").trim();
   const isSelfPlayer = Boolean(
     isSelf ||
     String(nama || "").includes("(You)") ||
-    (savedUserName && cleanNama.toLowerCase() === savedUserName.toLowerCase())
+    (authUser && savedUserName && cleanNama.toLowerCase() === savedUserName.toLowerCase())
   );
+
+  const rawAvatar = isSelfPlayer ? (savedUserAvatarRaw || avatarUrl) : avatarUrl;
+  const resolvedAvatar = rawAvatar && typeof window.mabarResolveAsset === "function"
+    ? window.mabarResolveAsset(rawAvatar)
+    : rawAvatar;
 
   if (modalPlayerName) modalPlayerName.textContent = isSelfPlayer ? (savedUserName || cleanNama || "Pemain Roster") : (nama || "Pemain Roster");
   if (modalPlayerRank) modalPlayerRank.textContent = rank || "Roster Kompetitif";
   if (modalPlayerCity) {
-    const savedLoc = (localStorage.getItem("mabar_profile_location") || "").trim();
+    const savedLoc = (authUser?.city || localStorage.getItem("mabar_profile_location") || "").trim();
     modalPlayerCity.textContent = (isSelfPlayer && savedLoc && savedLoc.toLowerCase() !== "jawa timur") ? savedLoc : (kota || "Malang");
   }
 
@@ -1122,8 +1143,12 @@ window.bukaProfilPemainTurnamen = function (nama, rank, isCaptain, teamNama, kot
     }
   }
 
-  if (isSelfPlayer && savedUserAvatar && modalPlayerAvatarImg) {
-    modalPlayerAvatarImg.src = savedUserAvatar;
+  if (resolvedAvatar && modalPlayerAvatarImg) {
+    modalPlayerAvatarImg.onerror = () => {
+      modalPlayerAvatarImg.classList.add("hidden");
+      if (modalPlayerAvatarIcon) modalPlayerAvatarIcon.classList.remove("hidden");
+    };
+    modalPlayerAvatarImg.src = resolvedAvatar;
     modalPlayerAvatarImg.classList.remove("hidden");
     if (modalPlayerAvatarIcon) modalPlayerAvatarIcon.classList.add("hidden");
   } else {
@@ -1135,7 +1160,7 @@ window.bukaProfilPemainTurnamen = function (nama, rank, isCaptain, teamNama, kot
   }
 
   if (modalPlayerBio) {
-    const userBio = isSelfPlayer ? (localStorage.getItem("mabar_profile_bio") || "").trim() : "";
+    const userBio = isSelfPlayer ? (authUser?.bio || localStorage.getItem("mabar_profile_bio") || "").trim() : "";
     modalPlayerBio.textContent = userBio
       ? `"${userBio}"`
       : `Squad ${teamNama || "Kompetitif"} • Siap bertanding dan berkoordinasi secara fair play di turnamen resmi Mabar Lokal.`;
@@ -1161,7 +1186,7 @@ window.bukaProfilPemainTurnamen = function (nama, rank, isCaptain, teamNama, kot
         window.tutupModalProfil();
       }
       if (window.MabarChat && typeof window.MabarChat.openWith === "function") {
-        window.MabarChat.openWith(targetName, subtitle);
+        window.MabarChat.openWith(targetName, subtitle, Number(targetUserId) || 0);
       } else if (typeof window.openChat === "function") {
         window.openChat();
       }

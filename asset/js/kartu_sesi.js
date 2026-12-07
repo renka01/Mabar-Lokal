@@ -82,15 +82,36 @@ document.addEventListener("DOMContentLoaded", () => {
   const templateKartuSesi = (item) => {
     const isOlahraga = item.category === "olahraga";
     const isFull = Number(item.slot) >= Number(item.maxSlot);
+    const myRole = item.my_role || null;
+    const isJoined = myRole === "host" || myRole === "member";
+    const isPending = myRole === "pending";
     const boxBg = isOlahraga ? "bg-[#0c1a17] border-[#19d66b]/30" : "bg-[#260f14] border-red/30";
 
     const tagBadge = isOlahraga
       ? `<span class="inline-block px-1.5 py-0.5 rounded text-[10px] font-bold tracking-wider bg-[#19d66b]/15 text-[#19d66b] uppercase">Olahraga</span>`
       : `<span class="inline-block px-1.5 py-0.5 rounded text-[10px] font-bold tracking-wider bg-red/15 text-red uppercase">Esports</span>`;
 
-    const joinBtnClass = isFull
-      ? "border border-border bg-card-alt text-muted cursor-not-allowed opacity-70"
-      : "cursor-pointer";
+    let joinBtnClass = "cursor-pointer";
+    let joinBtnLabel = "Gabung";
+    let joinBtnTitle = "Gabung langsung ke lobby sesi";
+    let joinDisabled = false;
+
+    if (isJoined) {
+      joinBtnClass = isOlahraga
+        ? "border border-[#19d66b] bg-[#19d66b]/15 text-[#19d66b] hover:bg-[#19d66b] hover:text-[#06160d] cursor-pointer"
+        : "border border-red bg-red/15 text-red hover:bg-red hover:text-white cursor-pointer";
+      joinBtnLabel = "Sudah Gabung";
+      joinBtnTitle = "Buka lobby sesi Anda";
+    } else if (isPending) {
+      joinBtnClass = "border border-amber-500/40 bg-amber-500/15 text-amber-300 cursor-pointer";
+      joinBtnLabel = "Menunggu ACC";
+      joinBtnTitle = "Menunggu persetujuan Host sesi";
+    } else if (isFull) {
+      joinBtnClass = "border border-border bg-card-alt text-muted cursor-not-allowed opacity-70";
+      joinBtnLabel = "Penuh";
+      joinBtnTitle = "Slot sesi sudah penuh";
+      joinDisabled = true;
+    }
 
     const hoverTitleColor = isOlahraga ? "group-hover:text-[#19d66b] card-title-sport" : "group-hover:text-red card-title-esport";
     const hoverBorderColor = isOlahraga ? "hover-border-olahraga" : "hover-border-esports";
@@ -135,12 +156,14 @@ document.addEventListener("DOMContentLoaded", () => {
           <div class="shrink-0">
             <button
               type="button"
-              class="join-session category-action-btn inline-flex items-center justify-center h-8 px-5 rounded-md text-[12px] font-semibold tracking-wide transition-all duration-200 active:scale-95 ${joinBtnClass}"
+              class="join-session ${isJoined || isPending || isFull ? "" : "category-action-btn"} inline-flex items-center justify-center h-8 px-4 rounded-md text-[12px] font-semibold tracking-wide transition-all duration-200 active:scale-95 ${joinBtnClass}"
               data-session-slug="${escapeHtml(item.slug)}"
-              ${isFull ? "disabled" : ""}
-              title="${isFull ? "Slot sesi sudah penuh" : "Gabung langsung ke lobby sesi"}"
+              data-session-url="${escapeHtml(sessionUrl)}"
+              data-joined="${isJoined || isPending ? "1" : "0"}"
+              ${joinDisabled ? "disabled" : ""}
+              title="${escapeHtml(joinBtnTitle)}"
             >
-              ${isFull ? "Penuh" : "Gabung"}
+              ${joinBtnLabel}
             </button>
           </div>
         </div>
@@ -252,12 +275,30 @@ document.addEventListener("DOMContentLoaded", () => {
     }
 
     if (joinBtn) {
+      const myRole = item.my_role || null;
+      const isJoined = myRole === "host" || myRole === "member";
+      const isPending = myRole === "pending";
       joinBtn.dataset.sessionSlug = item.slug;
-      joinBtn.disabled = isFull;
-      joinBtn.textContent = isFull ? "Slot Penuh" : "Gabung Slot";
-      joinBtn.className = isFull
-        ? "inline-flex items-center justify-center h-10 px-6 rounded-md border border-border text-muted bg-card-alt text-[13px] font-bold tracking-wide opacity-70 cursor-not-allowed text-center"
-        : "category-action-btn inline-flex items-center justify-center h-10 px-6 rounded-md text-[13px] font-bold tracking-wide transition-all active:scale-95 text-center cursor-pointer";
+      joinBtn.dataset.sessionUrl = detailUrl;
+      joinBtn.dataset.joined = isJoined || isPending ? "1" : "0";
+
+      if (isJoined) {
+        joinBtn.disabled = false;
+        joinBtn.textContent = "Sudah Gabung";
+        joinBtn.className = isOlahraga
+          ? "inline-flex items-center justify-center h-10 px-6 rounded-md border border-[#19d66b] text-[#19d66b] bg-[#19d66b]/15 hover:bg-[#19d66b] hover:text-[#06160d] text-[13px] font-bold tracking-wide transition-all active:scale-95 text-center cursor-pointer"
+          : "inline-flex items-center justify-center h-10 px-6 rounded-md border border-red text-red bg-red/15 hover:bg-red hover:text-white text-[13px] font-bold tracking-wide transition-all active:scale-95 text-center cursor-pointer";
+      } else if (isPending) {
+        joinBtn.disabled = false;
+        joinBtn.textContent = "Menunggu ACC";
+        joinBtn.className = "inline-flex items-center justify-center h-10 px-6 rounded-md border border-amber-500/40 text-amber-300 bg-amber-500/15 text-[13px] font-bold tracking-wide transition-all text-center cursor-pointer";
+      } else {
+        joinBtn.disabled = isFull;
+        joinBtn.textContent = isFull ? "Slot Penuh" : "Gabung Slot";
+        joinBtn.className = isFull
+          ? "inline-flex items-center justify-center h-10 px-6 rounded-md border border-border text-muted bg-card-alt text-[13px] font-bold tracking-wide opacity-70 cursor-not-allowed text-center"
+          : "category-action-btn inline-flex items-center justify-center h-10 px-6 rounded-md text-[13px] font-bold tracking-wide transition-all active:scale-95 text-center cursor-pointer";
+      }
     }
   };
 
@@ -298,21 +339,24 @@ document.addEventListener("DOMContentLoaded", () => {
   const readFilters = () => {
     const sidebarCari = document.getElementById("sidebar-cari-sesi") || document.querySelector("aside .border-2");
 
-    let category = "esports";
+    let category = "";
     if (sidebarCari) {
       const activeCatBtn = sidebarCari.querySelector(
         "[data-group='category'].text-white, [data-group='category'].border-red, [data-group='category'].border-\\[\\#19d66b\\]"
       );
       if (activeCatBtn && activeCatBtn.dataset.category) {
-        category = activeCatBtn.dataset.category.toLowerCase();
+        const rawCat = activeCatBtn.dataset.category.toLowerCase();
+        category = rawCat === "all" ? "" : rawCat;
       }
     }
 
     let game = "";
     if (sidebarCari) {
-      const activeWrapper = category === "olahraga"
-        ? sidebarCari.querySelector(".sport-dropdown-wrapper")
-        : sidebarCari.querySelector(".game-dropdown-wrapper");
+      const sportWrap = sidebarCari.querySelector(".sport-dropdown-wrapper");
+      const gameWrap = sidebarCari.querySelector(".game-dropdown-wrapper");
+      const activeWrapper = category === "olahraga" || (sportWrap && !sportWrap.classList.contains("hidden"))
+        ? sportWrap
+        : gameWrap;
       const valEl = activeWrapper?.querySelector(".dropdown-value");
       if (valEl && !valEl.textContent.includes("Pilih") && !valEl.textContent.includes("--")) {
         game = valEl.textContent.trim();
@@ -422,6 +466,12 @@ document.addEventListener("DOMContentLoaded", () => {
       sidebarCari.querySelectorAll(".dropdown-icon-wrapper").forEach((el) => el.classList.add("hidden"));
       sidebarCari.querySelectorAll(".dropdown-placeholder-icon").forEach((el) => el.classList.remove("hidden"));
 
+      const allCatBtn = sidebarCari.querySelector("[data-group='category'][data-category='all']");
+      if (allCatBtn) {
+        allCatBtn.click();
+        return;
+      }
+
       const slotCheckbox = document.getElementById("filter-slot-tersedia");
       if (slotCheckbox) slotCheckbox.checked = false;
     }
@@ -434,6 +484,10 @@ document.addEventListener("DOMContentLoaded", () => {
     const joinBtn = e.target.closest(".join-session");
     if (joinBtn) {
       e.stopPropagation();
+      if (joinBtn.dataset.joined === "1" && joinBtn.dataset.sessionUrl) {
+        window.location.href = joinBtn.dataset.sessionUrl;
+        return;
+      }
       const slug = joinBtn.dataset.sessionSlug;
       if (slug && !joinBtn.disabled) {
         joinAndGoToSession(slug, joinBtn);
@@ -451,6 +505,10 @@ document.addEventListener("DOMContentLoaded", () => {
     const joinBtn = e.target.closest("#featured-join-btn");
     if (joinBtn) {
       e.stopPropagation();
+      if (joinBtn.dataset.joined === "1" && joinBtn.dataset.sessionUrl) {
+        window.location.href = joinBtn.dataset.sessionUrl;
+        return;
+      }
       const slug = joinBtn.dataset.sessionSlug;
       if (slug && !joinBtn.disabled) {
         joinAndGoToSession(slug, joinBtn);
@@ -501,6 +559,12 @@ document.addEventListener("DOMContentLoaded", () => {
 
   document.getElementById("load-more")?.addEventListener("click", () => {
     fetchAndRenderSessions(true);
+  });
+
+  window.addEventListener("pageshow", (event) => {
+    if (event.persisted) {
+      fetchAndRenderSessions(false);
+    }
   });
 
   fetchAndRenderSessions(false);

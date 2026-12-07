@@ -4,7 +4,11 @@
  * Requires: .city-combobox JS logic in app.js
  */
 ?>
-<div class="city-combobox relative">
+<?php
+$noOnlineAttr = !empty($cityComboboxNoOnline) ? ' data-no-online="1"' : '';
+$cityComboboxNoOnline = false;
+?>
+<div class="city-combobox relative"<?= $noOnlineAttr ?>>
   <div class="flex h-11 w-full items-center rounded-md border border-border bg-card-alt px-3 transition-colors focus-within:border-red hover:border-muted focus-within:border-red">
     <i class="ph-fill ph-map-pin text-lg mr-4 text-muted shrink-0" style="margin-right: 8px;"></i>
     <input

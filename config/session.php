@@ -102,6 +102,15 @@ if (!function_exists('normalizeIndonesianPhone')) {
     }
 }
 
+if (!function_exists('validateMaxLength')) {
+    function validateMaxLength(string $value, int $max, string $label): void
+    {
+        if (mb_strlen($value) > $max) {
+            jsonError("{$label} maksimal {$max} karakter.", 422);
+        }
+    }
+}
+
 if (!function_exists('generateUniqueUsernameTag')) {
     function generateUniqueUsernameTag(PDO $pdo, string $name, ?int $excludeUserId = null): string
     {

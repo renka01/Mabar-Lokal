@@ -3,6 +3,60 @@
 <!-- TAB CONTENT: LOBBY -->
 <div id="tab-content-lobby" style="display: <?= $initialTab === 'lobby' ? 'flex' : 'none' ?>; flex-direction: column; gap: 20px;">
 
+  <?php if ($isHost && !empty($pendingRequests)): ?>
+  <div id="pending-join-card" class="rounded-xl border p-4 sm:p-5 flex flex-col gap-3 shadow-md" style="background-color: #0d1622; border-color: rgba(245, 158, 11, 0.4);">
+    <div class="flex items-center justify-between border-b pb-2.5" style="border-color: #1e2a38;">
+      <div class="flex items-center gap-2">
+        <i class="ph-bold ph-user-plus text-amber-400 text-base"></i>
+        <span class="text-xs sm:text-[13px] font-bold text-white uppercase tracking-wider">Permintaan Gabung (Ask For Join)</span>
+      </div>
+      <span class="px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-amber-500/15 text-amber-400 border border-amber-500/30">
+        <?= count($pendingRequests) ?> Menunggu
+      </span>
+    </div>
+
+    <div class="flex flex-col gap-2.5">
+      <?php foreach ($pendingRequests as $req):
+        $reqAvatar = resolveMediaUrl($req['avatar'] ?? '', $basePath);
+      ?>
+      <div class="pending-req-row flex flex-wrap items-center justify-between gap-3 p-3.5 rounded-lg border" style="background-color: #111b28; border-color: #253142;">
+        <div class="flex items-center gap-3 min-w-0">
+          <div class="h-10 w-10 rounded-full overflow-hidden flex items-center justify-center shrink-0" style="background-color: #1a2636; color: #9ba5b4;">
+            <?php if ($reqAvatar !== ''): ?>
+              <img src="<?= htmlspecialchars($reqAvatar, ENT_QUOTES, 'UTF-8') ?>" alt="<?= htmlspecialchars($req['nama'], ENT_QUOTES, 'UTF-8') ?>" class="w-full h-full object-cover" />
+            <?php else: ?>
+              <i class="ph-fill ph-user text-lg"></i>
+            <?php endif; ?>
+          </div>
+          <div class="min-w-0">
+            <div class="text-sm font-bold text-white truncate"><?= htmlspecialchars($req['nama'], ENT_QUOTES, 'UTF-8') ?></div>
+            <div class="text-[11px] text-muted truncate"><?= htmlspecialchars($req['city'], ENT_QUOTES, 'UTF-8') ?> • Meminta izin bergabung</div>
+          </div>
+        </div>
+        <div class="flex items-center gap-2 shrink-0">
+          <button
+            type="button"
+            class="btn-approve-join inline-flex items-center gap-1 h-8 px-3.5 rounded-md border border-[#19d66b] text-[#19d66b] bg-[#19d66b]/10 hover:bg-[#19d66b] hover:text-[#06160d] text-xs font-bold transition-all cursor-pointer"
+            data-user-id="<?= (int) $req['user_id'] ?>"
+            data-name="<?= htmlspecialchars($req['nama'], ENT_QUOTES, 'UTF-8') ?>"
+          >
+            <i class="ph-bold ph-check"></i> Terima
+          </button>
+          <button
+            type="button"
+            class="btn-reject-join inline-flex items-center gap-1 h-8 px-3 rounded-md border border-border bg-card-alt text-muted hover:border-red hover:text-red text-xs font-semibold transition-all cursor-pointer"
+            data-user-id="<?= (int) $req['user_id'] ?>"
+            data-name="<?= htmlspecialchars($req['nama'], ENT_QUOTES, 'UTF-8') ?>"
+          >
+            <i class="ph-bold ph-x"></i> Tolak
+          </button>
+        </div>
+      </div>
+      <?php endforeach; ?>
+    </div>
+  </div>
+  <?php endif; ?>
+
   <!-- Daftar Anggota / Player List Card -->
   <div class="rounded-xl border p-4 sm:p-5 flex flex-col gap-3 shadow-md" style="background-color: #0d1622; border-color: #232d39;">
 

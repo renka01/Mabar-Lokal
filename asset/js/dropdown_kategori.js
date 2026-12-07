@@ -138,7 +138,8 @@ document.addEventListener("DOMContentLoaded", () => {
     const renderList = (filter = "") => {
       const q = filter.toLowerCase().trim();
       const isOlahraga = getActiveCategory() === "olahraga";
-      const citySource = isOlahraga
+      const disallowOnline = combobox.dataset.noOnline === "1";
+      const citySource = (isOlahraga || disallowOnline)
         ? KOTA_JATIM.filter(k => !k.toLowerCase().includes("online") && !k.toLowerCase().includes("bebas"))
         : KOTA_JATIM;
 

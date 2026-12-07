@@ -54,12 +54,32 @@ try {
     $city        = trim((string) ($input['city'] ?? $trn['kota']));
     $location    = trim((string) ($input['location'] ?? $trn['lokasi']));
     $prize       = trim((string) ($input['prize_pool'] ?? $trn['prize']));
+    $feeLabel    = trim((string) ($input['fee_label'] ?? $trn['biaya'] ?? 'Gratis'));
+    $prizeJ1     = trim((string) ($input['prize_j1'] ?? ($trn['distribusi']['Juara 1'] ?? '60% Total Hadiah + Trophy')));
+    $prizeJ2     = trim((string) ($input['prize_j2'] ?? ($trn['distribusi']['Juara 2'] ?? '30% Total Hadiah + Medali')));
+    $prizeJ3     = trim((string) ($input['prize_j3'] ?? ($trn['distribusi']['Juara 3'] ?? '10% Total Hadiah')));
     $formatLabel = trim((string) ($input['format_label'] ?? $trn['format']));
     $description = trim((string) ($input['description'] ?? $trn['deskripsi']));
 
     if ($title === '' || mb_strlen($title) < 3) {
         jsonError('Nama turnamen minimal 3 karakter.', 422);
     }
+    validateMaxLength($title, 50, 'Nama turnamen');
+    validateMaxLength($schedule, 60, 'Tanggal pelaksanaan');
+    validateMaxLength($city, 60, 'Kota');
+    validateMaxLength($location, 60, 'Lokasi venue / server');
+    validateMaxLength($prize, 30, 'Total hadiah (Prize Pool)');
+    validateMaxLength($feeLabel, 30, 'Biaya registrasi');
+    validateMaxLength($prizeJ1, 60, 'Hadiah Juara 1');
+    validateMaxLength($prizeJ2, 60, 'Hadiah Juara 2');
+    validateMaxLength($formatLabel, 120, 'Format pertandingan');
+    validateMaxLength($description, 500, 'Deskripsi turnamen');
+
+    $distribusi = json_encode([
+        'Juara 1' => $prizeJ1 !== '' ? $prizeJ1 : '60% Total Hadiah + Trophy',
+        'Juara 2' => $prizeJ2 !== '' ? $prizeJ2 : '30% Total Hadiah + Medali',
+        'Juara 3' => $prizeJ3 !== '' ? $prizeJ3 : '10% Total Hadiah',
+    ], JSON_UNESCAPED_UNICODE);
 
     $posterPath = (string) $trn['poster_path'];
     if (isset($_FILES['poster']) && is_array($_FILES['poster'])) {
@@ -72,18 +92,20 @@ try {
 
     $stmt = $pdo->prepare('
         UPDATE tournaments
-        SET title = ?, schedule_text = ?, city = ?, location = ?, prize_pool = ?,
-            format_label = ?, description = ?, poster_path = ?
+        SET title = ?, schedule_text = ?, city = ?, location = ?, prize_pool = ?, fee_label = ?,
+            format_label = ?, description = ?, prize_distribution_json = ?, poster_path = ?
         WHERE id = ?
     ');
     $stmt->execute([
-        mb_substr($title, 0, 180),
-        mb_substr($schedule, 0, 100),
-        mb_substr($city, 0, 80),
-        mb_substr($location, 0, 180),
-        mb_substr($prize, 0, 80),
-        mb_substr($formatLabel, 0, 120),
+        $title,
+        $schedule,
+        $city,
+        $location,
+        $prize,
+        $feeLabel !== '' ? $feeLabel : 'Gratis',
+        $formatLabel,
         $description,
+        $distribusi,
         $posterPath !== '' ? $posterPath : null,
         (int) $trn['db_id'],
     ]);

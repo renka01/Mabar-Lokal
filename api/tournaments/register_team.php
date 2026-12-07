@@ -19,24 +19,34 @@ if ($trnKey === '') {
 if ($teamName === '' || mb_strlen($teamName) < 2) {
     jsonError('Nama tim minimal 2 karakter.', 422);
 }
+validateMaxLength($teamName, 40, 'Nama tim');
 if ($captainName === '') {
     jsonError('Nama kapten wajib diisi.', 422);
 }
+validateMaxLength($captainName, 50, 'Nama kapten');
 if ($contact === '') {
     jsonError('Kontak WhatsApp/Discord kapten wajib diisi.', 422);
 }
+validateMaxLength($contact, 20, 'Kontak WhatsApp kapten');
+
+$cityLower = strtolower($city);
+if ($city === '' || str_contains($cityLower, 'online') || str_contains($cityLower, 'bebas')) {
+    jsonError('Domisili tim wajib diisi dengan nama kota/kabupaten asli (bukan Online).', 422);
+}
+validateMaxLength($city, 60, 'Kota / domisili tim');
 
 $roster = [];
 if (is_array($rosterRaw)) {
     foreach ($rosterRaw as $player) {
         $p = trim((string) $player);
         if ($p !== '') {
-            $roster[] = mb_substr($p, 0, 80);
+            validateMaxLength($p, 24, 'Nama pemain roster');
+            $roster[] = $p;
         }
     }
 }
 if (empty($roster)) {
-    $roster = [$captainName];
+    jsonError('Susunan pemain roster wajib diisi.', 422);
 }
 
 try {
@@ -46,9 +56,15 @@ try {
         jsonError('Turnamen tidak ditemukan.', 404);
     }
 
-    if ($trn['statusType'] === 'done') {
-        jsonError('Turnamen ini sudah selesai dan pendaftaran ditutup.', 409);
+    if (!empty($trn['is_expired']) || ($trn['statusType'] ?? '') !== 'upcoming') {
+        jsonError('Pendaftaran turnamen ini sudah ditutup atau telah melewati jadwal pelaksanaan.', 409);
     }
+
+    $expectedRoster = (int) ($trn['roster_size'] ?? 5);
+    if (count($roster) < $expectedRoster) {
+        jsonError("Turnamen {$trn['game']} membutuhkan {$expectedRoster} pemain roster.", 422);
+    }
+    $roster = array_slice($roster, 0, $expectedRoster);
 
     $trnDbId = (int) $trn['db_id'];
     $userId  = (int) $user['id'];

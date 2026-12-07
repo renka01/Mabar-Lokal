@@ -13,19 +13,115 @@ if (!function_exists('turnamenFormatPrize')) {
     }
 }
 
+if (!function_exists('turnamenRosterSize')) {
+    function turnamenRosterSize(string $game, string $category = 'esports'): int
+    {
+        $map = [
+            'valorant'          => 5,
+            'mobile legends'    => 5,
+            'honor of kings'    => 5,
+            'dota 2'            => 5,
+            'counter-strike 2'  => 5,
+            'cs2'               => 5,
+            'league of legends' => 5,
+            'pubg mobile'       => 4,
+            'pubg pc'           => 4,
+            'free fire'         => 4,
+            'apex legends'      => 3,
+            'futsal'            => 5,
+            'mini soccer'       => 7,
+            'sepak bola'        => 11,
+            'basket'            => 5,
+            'basket ball'       => 5,
+            'voli'              => 6,
+            'bulu tangkis'      => 2,
+            'badminton'         => 2,
+            'padel'             => 2,
+            'tenis'             => 2,
+            'tenis lapangan'    => 2,
+            'tenis meja'        => 2,
+            'billiard'          => 2,
+            'biliar'            => 2,
+            'running'           => 1,
+            'lari'              => 1,
+        ];
+
+        $key = strtolower(trim($game));
+        if (isset($map[$key])) {
+            return $map[$key];
+        }
+        foreach ($map as $k => $size) {
+            if ($key !== '' && str_contains($key, $k)) {
+                return $size;
+            }
+        }
+
+        return $category === 'olahraga' ? 5 : 5;
+    }
+}
+
+if (!function_exists('turnamenIsExpiredSchedule')) {
+    function turnamenIsExpiredSchedule(string $scheduleText): bool
+    {
+        $text = trim($scheduleText);
+        if ($text === '') {
+            return false;
+        }
+
+        $parsedDates = [];
+        if (preg_match_all('/\b(\d{4})-(\d{2})-(\d{2})\b/', $text, $isoMatches, PREG_SET_ORDER)) {
+            foreach ($isoMatches as $m) {
+                $ts = strtotime(sprintf('%s-%s-%s 23:59:59', $m[1], $m[2], $m[3]));
+                if ($ts !== false) {
+                    $parsedDates[] = $ts;
+                }
+            }
+        }
+        if (preg_match_all('/\b(\d{1,2})\/(\d{1,2})\/(\d{2,4})\b/', $text, $dmyMatches, PREG_SET_ORDER)) {
+            foreach ($dmyMatches as $m) {
+                $day   = (int) $m[1];
+                $month = (int) $m[2];
+                $year  = (int) $m[3];
+                if ($year < 100) {
+                    $year += 2000;
+                }
+                if (checkdate($month, $day, $year)) {
+                    $ts = strtotime(sprintf('%04d-%02d-%02d 23:59:59', $year, $month, $day));
+                    if ($ts !== false) {
+                        $parsedDates[] = $ts;
+                    }
+                }
+            }
+        }
+
+        if (empty($parsedDates)) {
+            return false;
+        }
+
+        $endTs = max($parsedDates);
+        return time() > $endTs;
+    }
+}
+
 if (!function_exists('turnamenFormatRow')) {
     function turnamenFormatRow(array $row): array
     {
-        $category   = strtolower((string) ($row['category'] ?? 'esports'));
-        $game       = (string) ($row['game'] ?? 'VALORANT');
-        $statusType = strtolower((string) ($row['status_type'] ?? 'upcoming'));
-        $maxTeams   = (int) ($row['max_teams'] ?? 16);
-        $regCount   = (int) ($row['registered_count'] ?? 0);
-        $unitLabel  = str_contains(strtolower($game), 'bulu') || str_contains(strtolower($game), 'badminton') ? 'Pasang' : 'Tim';
+        $category     = strtolower((string) ($row['category'] ?? 'esports'));
+        $game         = (string) ($row['game'] ?? 'VALORANT');
+        $rawStatus    = strtolower((string) ($row['status_type'] ?? 'upcoming'));
+        $scheduleText = (string) ($row['schedule_text'] ?: 'Pekan Ini');
+        $isExpired    = ($rawStatus === 'done') || turnamenIsExpiredSchedule($scheduleText);
+        $statusType   = $isExpired ? 'done' : $rawStatus;
+        $maxTeams     = (int) ($row['max_teams'] ?? 16);
+        $regCount     = (int) ($row['registered_count'] ?? 0);
+        $rosterSize   = turnamenRosterSize($game, $category);
+        $unitLabel    = ($rosterSize === 2 || str_contains(strtolower($game), 'bulu') || str_contains(strtolower($game), 'badminton')) ? 'Pasang' : 'Tim';
 
         $timText = $statusType === 'done'
             ? "{$maxTeams} {$unitLabel} Peserta"
             : "{$regCount} / {$maxTeams} {$unitLabel}";
+
+        $canRegister = ($statusType === 'upcoming' && !$isExpired && $regCount < $maxTeams);
 
         $distribusi = [];
         if (!empty($row['prize_distribution_json'])) {
@@ -57,18 +153,22 @@ if (!function_exists('turnamenFormatRow')) {
             'id'              => (string) $row['slug'],
             'slug'            => (string) $row['slug'],
             'creator_user_id' => $row['creator_user_id'] !== null ? (int) $row['creator_user_id'] : null,
+            'creator_name'    => (string) ($row['creator_name'] ?? ($row['organizer'] ?: 'Panitia Turnamen')),
             'judul'           => (string) $row['title'],
             'game'            => $game,
             'kategori'        => $category,
-            'status'          => (string) ($row['status_label'] ?: strtoupper($statusType)),
-            'statusBadge'     => (string) ($row['status_badge'] ?: 'Slot Terbuka'),
+            'status'          => $isExpired ? 'SELESAI' : (string) ($row['status_label'] ?: strtoupper($statusType)),
+            'statusBadge'     => $isExpired ? 'Pendaftaran Ditutup' : (string) ($row['status_badge'] ?: 'Slot Terbuka'),
             'statusType'      => $statusType,
+            'is_expired'      => $isExpired,
+            'can_register'    => $canRegister,
+            'roster_size'     => $rosterSize,
             'is_featured'     => filter_var($row['is_featured'] ?? false, FILTER_VALIDATE_BOOLEAN),
             'gameIcon'        => $gameIcon,
             'poster_path'     => (string) ($row['poster_path'] ?? ''),
             'kota'            => (string) ($row['city'] ?: 'Malang'),
             'lokasi'          => (string) ($row['location'] ?: 'Arena Komunitas'),
-            'tanggal'         => (string) ($row['schedule_text'] ?: 'Pekan Ini'),
+            'tanggal'         => $scheduleText,
             'prize'           => turnamenFormatPrize((string) ($row['prize_pool'] ?: 'Gratis')),
             'biaya'           => (string) ($row['fee_label'] ?: 'Gratis'),
             'max_teams'       => $maxTeams,
@@ -91,8 +191,10 @@ if (!function_exists('turnamenFetchGrouped')) {
     {
         $stmt = $pdo->query("
             SELECT t.*,
+                   u.name AS creator_name,
                    (SELECT COUNT(*) FROM tournament_teams tt WHERE tt.tournament_id = t.id AND tt.status IN ('verified', 'pending')) AS registered_count
             FROM tournaments t
+            LEFT JOIN users u ON u.id = t.creator_user_id
             ORDER BY t.is_featured DESC, t.created_at DESC, t.id DESC
         ");
         $all = array_map('turnamenFormatRow', $stmt->fetchAll());
@@ -132,8 +234,10 @@ if (!function_exists('turnamenFindByKey')) {
         }
         $sql = "
             SELECT t.*,
+                   u.name AS creator_name,
                    (SELECT COUNT(*) FROM tournament_teams tt WHERE tt.tournament_id = t.id AND tt.status IN ('verified', 'pending')) AS registered_count
             FROM tournaments t
+            LEFT JOIN users u ON u.id = t.creator_user_id
         ";
         if (ctype_digit($key)) {
             $stmt = $pdo->prepare($sql . ' WHERE t.id = ? OR t.slug = ? LIMIT 1');

@@ -25,23 +25,36 @@
             >
               Kategori
             </h2>
-            <div class="grid grid-cols-2 gap-2">
+            <div class="flex flex-col gap-2">
               <button
-                class="filter-tab flex h-11 items-center justify-center gap-2 rounded-md border border-red bg-card-alt text-[12px] font-semibold text-white transition-color hover:border hover:border-red  hover:text-white"
+                type="button"
+                class="filter-tab flex h-9 items-center justify-center gap-2 rounded-md border border-red bg-card-alt text-[12px] font-semibold text-white transition-colors hover:border-red hover:text-white cursor-pointer"
                 data-group="category"
-                data-category="esports"
+                data-category="all"
               >
-                <i class="ph-fill ph-game-controller text-lg"></i>
-                Esports
+                <i class="ph-fill ph-squares-four text-base"></i>
+                Semua Kategori
               </button>
-              <button
-                class="filter-tab flex h-11 items-center justify-center gap-2 rounded-md border border-border text-[12px] font-semibold text-muted transition-colors hover:border-[#19d66b] hover:text-white"
-                data-group="category"
-                data-category="olahraga"
-              >
-                <i class="ph-fill ph-basketball text-lg"></i>
-                Olahraga
-              </button>
+              <div class="grid grid-cols-2 gap-2">
+                <button
+                  type="button"
+                  class="filter-tab flex h-11 items-center justify-center gap-2 rounded-md border border-border text-[12px] font-semibold text-muted transition-colors hover:border-red hover:text-white cursor-pointer"
+                  data-group="category"
+                  data-category="esports"
+                >
+                  <i class="ph-fill ph-game-controller text-lg"></i>
+                  Esports
+                </button>
+                <button
+                  type="button"
+                  class="filter-tab flex h-11 items-center justify-center gap-2 rounded-md border border-border text-[12px] font-semibold text-muted transition-colors hover:border-[#19d66b] hover:text-white cursor-pointer"
+                  data-group="category"
+                  data-category="olahraga"
+                >
+                  <i class="ph-fill ph-basketball text-lg"></i>
+                  Olahraga
+                </button>
+              </div>
             </div>
           </div>
 

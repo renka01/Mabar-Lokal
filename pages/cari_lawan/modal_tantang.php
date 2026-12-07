@@ -81,7 +81,7 @@
         <textarea
           id="input-challenger-message"
           rows="3"
-          maxlength="50"
+          maxlength="300"
           placeholder="Tuliskan usulan jam main atau ketersediaan roster tim kamu..."
           class="scrim-modal-textarea"
         ></textarea>

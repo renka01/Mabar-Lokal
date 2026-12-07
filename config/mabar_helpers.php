@@ -235,6 +235,97 @@ if (!function_exists('mabarFetchParticipants')) {
     }
 }
 
+if (!function_exists('mabarFetchPendingRequests')) {
+    function mabarFetchPendingRequests(PDO $pdo, int $sessionId): array
+    {
+        $stmt = $pdo->prepare("
+            SELECT mp.id AS participant_id,
+                   mp.session_id,
+                   mp.user_id,
+                   mp.rank_label,
+                   mp.joined_at,
+                   u.name,
+                   u.username_tag,
+                   u.city,
+                   u.bio,
+                   u.avatar_path
+            FROM mabar_participants mp
+            JOIN users u ON u.id = mp.user_id
+            WHERE mp.session_id = ? AND mp.role = 'pending'
+            ORDER BY mp.joined_at ASC, mp.id ASC
+        ");
+        $stmt->execute([$sessionId]);
+        $rows = $stmt->fetchAll();
+
+        $result = [];
+        foreach ($rows as $r) {
+            $result[] = [
+                'participant_id' => (int) $r['participant_id'],
+                'user_id'        => (int) $r['user_id'],
+                'nama'           => (string) $r['name'],
+                'username_tag'   => (string) $r['username_tag'],
+                'rank'           => (string) ($r['rank_label'] ?: 'Pemain Komunitas'),
+                'city'           => (string) ($r['city'] ?: 'Malang'),
+                'bio'            => (string) ($r['bio'] ?: ''),
+                'avatar'         => (string) ($r['avatar_path'] ?: ''),
+                'joined_at'      => (string) ($r['joined_at'] ?? ''),
+            ];
+        }
+        return $result;
+    }
+}
+
+if (!function_exists('mabarCleanupExpiredSessions')) {
+    function mabarCleanupExpiredSessions(PDO $pdo): void
+    {
+        try {
+            $pdo->exec("DELETE FROM mabar_sessions WHERE status IN ('finished', 'cancelled')");
+
+            $stmt = $pdo->query("
+                SELECT id, start_time, end_time, created_at
+                FROM mabar_sessions
+                WHERE status IN ('open', 'full', 'ongoing')
+            ");
+            $now = time();
+            $expiredIds = [];
+
+            foreach ($stmt->fetchAll() as $row) {
+                $endRaw   = str_replace('.', ':', trim((string) ($row['end_time'] ?? '')));
+                $startRaw = str_replace('.', ':', trim((string) ($row['start_time'] ?? '')));
+                $createdTs = strtotime((string) ($row['created_at'] ?? 'now'));
+                if ($createdTs === false) {
+                    continue;
+                }
+
+                if ($endRaw !== '' && preg_match('/^([01]?\d|2[0-3]):([0-5]\d)$/', $endRaw, $m)) {
+                    $baseDate = date('Y-m-d', $createdTs);
+                    $endTs    = strtotime("{$baseDate} {$m[1]}:{$m[2]}:00");
+                    if ($endTs !== false) {
+                        if ($startRaw !== '' && preg_match('/^([01]?\d|2[0-3]):([0-5]\d)$/', $startRaw, $sm)) {
+                            $startTs = strtotime("{$baseDate} {$sm[1]}:{$sm[2]}:00");
+                            if ($startTs !== false && $endTs <= $startTs) {
+                                $endTs += 86400;
+                            }
+                        }
+                        if ($now > ($endTs + 900)) {
+                            $expiredIds[] = (int) $row['id'];
+                        }
+                    }
+                } elseif (($now - $createdTs) > (48 * 3600)) {
+                    $expiredIds[] = (int) $row['id'];
+                }
+            }
+
+            if (!empty($expiredIds)) {
+                $placeholders = implode(',', array_fill(0, count($expiredIds), '?'));
+                $del = $pdo->prepare("DELETE FROM mabar_sessions WHERE id IN ({$placeholders})");
+                $del->execute($expiredIds);
+            }
+        } catch (Throwable $e) {
+        }
+    }
+}
+
 if (!function_exists('mabarSyncSessionStatus')) {
     function mabarSyncSessionStatus(PDO $pdo, int $sessionId): void
     {

@@ -22,23 +22,33 @@
       <h2 class="text-[11px] font-bold tracking-[0.15em] text-white uppercase">
         Kategori
       </h2>
-      <div class="grid grid-cols-2 gap-2">
+      <div class="flex flex-col gap-2">
         <button
           type="button"
-          class="scrim-filter-cat flex h-11 items-center justify-center gap-2 rounded-md border border-red bg-card-alt text-[12px] font-semibold text-white transition-color hover:border hover:border-red  hover:text-white"
-          data-category="esports"
+          class="scrim-filter-cat flex h-9 items-center justify-center gap-2 rounded-md border border-red bg-card-alt text-[12px] font-semibold text-white transition-colors hover:border-red hover:text-white cursor-pointer"
+          data-category="all"
         >
-          <i class="ph-fill ph-game-controller text-lg"></i>
-          Esports
+          <i class="ph-fill ph-squares-four text-base"></i>
+          Semua Kategori
         </button>
-        <button
-          type="button"
-          class="scrim-filter-cat flex h-11 items-center justify-center gap-2 rounded-md border border-border text-[12px] font-semibold text-muted transition-colors hover:border-[#19d66b] hover:text-white"
-          data-category="olahraga"
-        >
-          <i class="ph-fill ph-basketball text-lg"></i>
-          Olahraga
-        </button>
+        <div class="grid grid-cols-2 gap-2">
+          <button
+            type="button"
+            class="scrim-filter-cat flex h-11 items-center justify-center gap-2 rounded-md border border-border text-[12px] font-semibold text-muted transition-colors hover:border-red hover:text-white cursor-pointer"
+            data-category="esports"
+          >
+            <i class="ph-fill ph-game-controller text-lg"></i>
+            Esports
+          </button>
+          <button
+            type="button"
+            class="scrim-filter-cat flex h-11 items-center justify-center gap-2 rounded-md border border-border text-[12px] font-semibold text-muted transition-colors hover:border-[#19d66b] hover:text-white cursor-pointer"
+            data-category="olahraga"
+          >
+            <i class="ph-fill ph-basketball text-lg"></i>
+            Olahraga
+          </button>
+        </div>
       </div>
     </div>
 
@@ -160,6 +170,21 @@
         <span class="text-[10px] text-muted font-normal lowercase">(opsional / online)</span>
       </div>
       <?php require __DIR__ . '/../../include/city_combobox.php'; ?>
+    </div>
+
+    <!-- Jadwal Tanding -->
+    <div class="flex flex-col gap-2 mt-4">
+      <h2 class="text-[11px] font-bold tracking-[0.15em] text-white uppercase">
+        Jadwal Tanding
+      </h2>
+      <select
+        id="scrim-post-day-cat"
+        class="h-11 w-full max-w-full rounded-md border border-border bg-card-alt px-3 text-[13px] text-white outline-none transition-colors focus:border-red font-medium cursor-pointer box-border"
+      >
+        <option value="hari_ini" selected>Hari Ini (20:30 WIB)</option>
+        <option value="weekend">Akhir Pekan</option>
+        <option value="lainnya">Akan Datang (Fleksibel)</option>
+      </select>
     </div>
 
     <!-- Tombol Posting Scrim -->

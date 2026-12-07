@@ -35,10 +35,14 @@ try {
     if ($teamName === '') {
         jsonError('Nama sesi tidak boleh kosong.', 422);
     }
-
-    if (mb_strlen($teamName) > 120) {
-        jsonError('Nama sesi maksimal 120 karakter.', 422);
-    }
+    validateMaxLength($teamName, 50, 'Nama sesi / tim');
+    validateMaxLength($dateVal, 30, 'Tanggal pertandingan');
+    validateMaxLength($timeVal, 20, 'Jam main');
+    validateMaxLength($formatShort, 20, 'Format pertandingan');
+    validateMaxLength($venueVal, 60, 'Server / venue pertandingan');
+    validateMaxLength($notesVal, 300, 'Catatan & kesepakatan');
+    validateMaxLength($roomId, 40, 'Room ID');
+    validateMaxLength($roomPass, 20, 'Password room');
 
     $scheduleLabel = $dateVal !== '' && $timeVal !== '' ? "{$dateVal}, {$timeVal}" : ($dateVal ?: $timeVal ?: $scrim['jadwal']);
 
@@ -46,7 +50,7 @@ try {
     $dayCategory = 'lainnya';
     if (str_contains($lowerDate, 'hari ini')) {
         $dayCategory = 'hari_ini';
-    } elseif (str_contains($lowerDate, 'sabtu') || str_contains($lowerDate, 'minggu') || str_contains($lowerDate, 'weekend')) {
+    } elseif (str_contains($lowerDate, 'sabtu') || str_contains($lowerDate, 'minggu') || str_contains($lowerDate, 'weekend') || str_contains($lowerDate, 'akhir pekan')) {
         $dayCategory = 'weekend';
     }
 
@@ -64,15 +68,15 @@ try {
         WHERE id = ?
     ');
     $stmt->execute([
-        mb_substr($teamName, 0, 120),
+        $teamName,
         mb_substr($scheduleLabel, 0, 100),
         $dayCategory,
-        mb_substr($formatShort, 0, 20),
+        $formatShort,
         mb_substr($formatLabel, 0, 100),
-        mb_substr($venueVal, 0, 180),
-        mb_substr($notesVal, 0, 600),
-        $roomId !== '' ? mb_substr($roomId, 0, 80) : null,
-        $roomPass !== '' ? mb_substr($roomPass, 0, 80) : null,
+        $venueVal,
+        $notesVal,
+        $roomId !== '' ? $roomId : null,
+        $roomPass !== '' ? $roomPass : null,
         (int) $scrim['db_id'],
     ]);
 

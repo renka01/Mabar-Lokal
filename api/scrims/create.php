@@ -15,17 +15,27 @@ $teamName    = trim((string) ($input['team_name'] ?? ''));
 $game        = trim((string) ($input['game'] ?? ($category === 'olahraga' ? 'Futsal' : 'Valorant')));
 $formatShort = trim((string) ($input['format_short'] ?? ($category === 'olahraga' ? '2x20M' : 'BO3')));
 $city        = trim((string) ($input['city'] ?? ''));
+$dayCatRaw   = strtolower(trim((string) ($input['day_category'] ?? 'hari_ini')));
+$dayCategory = in_array($dayCatRaw, ['hari_ini', 'weekend', 'lainnya'], true) ? $dayCatRaw : 'hari_ini';
 
 if ($teamName === '' || mb_strlen($teamName) < 2) {
     jsonError('Nama tim minimal 2 karakter.', 422);
 }
-if (mb_strlen($teamName) > 120) {
-    $teamName = mb_substr($teamName, 0, 120);
-}
+validateMaxLength($teamName, 40, 'Nama tim');
+validateMaxLength($game, 80, 'Nama game / olahraga');
+validateMaxLength($formatShort, 20, 'Format match');
 
 if ($city === '' || str_contains(strtolower($city), 'bebas')) {
     $city = $category === 'olahraga' ? ($user['city'] ?: 'Kota Malang') : 'Online';
 }
+validateMaxLength($city, 60, 'Kota');
+
+$scheduleMap = [
+    'hari_ini' => 'Hari ini, 20:30 WIB',
+    'weekend'  => 'Akhir Pekan, 19:30 WIB',
+    'lainnya'  => 'Akan Datang (Jadwal Fleksibel)',
+];
+$scheduleLabel = $scheduleMap[$dayCategory] ?? 'Hari ini, 20:30 WIB';
 
 $isOlahraga  = $category === 'olahraga';
 $matchType   = ($isOlahraga || (!str_contains(strtolower($city), 'online') && $category === 'olahraga')) ? 'offline' : 'online';
@@ -48,7 +58,7 @@ try {
              format_label, format_short, schedule_label, day_category, match_type, location_label, city,
              captain_name, captain_rank, notes, status, is_featured, host_ready)
         VALUES
-            (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, 'hari_ini', ?, ?, ?, ?, 'Kapten Tim', ?, 'open', FALSE, TRUE)
+            (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, 'Kapten Tim', ?, 'open', FALSE, TRUE)
         RETURNING id
     ");
     $stmt->execute([
@@ -63,7 +73,8 @@ try {
         $isOlahraga ? 'green' : 'red',
         $formatLabel,
         $formatShort,
-        'Hari ini, 20:30 WIB',
+        $scheduleLabel,
+        $dayCategory,
         $matchType,
         $location,
         $city,

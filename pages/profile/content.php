@@ -9,9 +9,30 @@ $profilePhone  = $profileLoggedIn ? $profileUser['phone'] : '';
 $profileBio    = $profileLoggedIn ? $profileUser['bio'] : '';
 $profileBanner = $profileLoggedIn ? resolveMediaUrl($profileUser['banner_path'] ?? '', $basePath) : '';
 $profileAvatar = $profileLoggedIn ? resolveMediaUrl($profileUser['avatar_path'] ?? '', $basePath) : '';
+$profileTab    = (isset($_GET['tab']) && $_GET['tab'] === 'settings') ? 'settings' : 'profile';
 ?>
 <!-- MAIN CONTENT: PROFIL -->
 <main class="flex-1 overflow-y-auto hide-scrollbar py-6 flex flex-col gap-5">
+
+  <!-- Sub-Tabs Profil <-> Pengaturan -->
+  <div class="flex gap-6 border-b border-border text-[13px] font-medium text-muted shrink-0">
+    <button
+      type="button"
+      id="profile-tab-btn-profile"
+      onclick="window.switchProfileTab && window.switchProfileTab('profile')"
+      class="py-2 px-1 border-b-[3px] relative top-[1px] cursor-pointer transition-colors <?= $profileTab === 'profile' ? 'border-red text-white font-semibold' : 'border-transparent text-muted hover:text-white' ?>"
+    >
+      Profil Saya
+    </button>
+    <button
+      type="button"
+      id="profile-tab-btn-settings"
+      onclick="window.switchProfileTab && window.switchProfileTab('settings')"
+      class="py-2 px-1 border-b-[3px] relative top-[1px] cursor-pointer transition-colors <?= $profileTab === 'settings' ? 'border-red text-white font-semibold' : 'border-transparent text-muted hover:text-white' ?>"
+    >
+      Pengaturan Akun
+    </button>
+  </div>
 
   <?php if (!$profileLoggedIn): ?>
   <div class="rounded-xl border bg-red/10 p-4 flex flex-wrap items-center justify-between gap-3" style="color: red;">
@@ -26,6 +47,7 @@ $profileAvatar = $profileLoggedIn ? resolveMediaUrl($profileUser['avatar_path'] 
   </div>
   <?php endif; ?>
 
+  <div id="profile-main-panel" class="<?= $profileTab === 'settings' ? 'hidden' : '' ?> flex flex-col gap-5">
   <!-- 1. Banner & Profil Card (Layout Sesuai Mockup) -->
   <div class="relative w-full rounded-xl border border-border bg-card overflow-hidden shadow-lg" style="height: 215px; min-height: 215px; max-height: 215px;">
     <!-- Default Banner Graphic when no custom banner is uploaded -->
@@ -219,7 +241,7 @@ $profileAvatar = $profileLoggedIn ? resolveMediaUrl($profileUser['avatar_path'] 
             <span>Minat Game & Olahraga</span>
           </span>
           <a
-            href="<?= $basePath ?>pages/kuesioner.php"
+            href="<?= $basePath ?>pages/kuesioner.php?step=2"
             class="inline-flex items-center gap-1 text-[11px] font-semibold text-red hover:underline cursor-pointer"
             title="Ubah pilihan game dan olahraga kamu di kuesioner"
           >
@@ -274,6 +296,72 @@ $profileAvatar = $profileLoggedIn ? resolveMediaUrl($profileUser['avatar_path'] 
       </div>
     </div>
   </form>
+  </div>
+
+  <!-- TAB SETTINGS: PENGATURAN AKUN & PREFERENSI -->
+  <div id="profile-settings-panel" class="<?= $profileTab === 'settings' ? '' : 'hidden' ?> flex flex-col gap-5 pb-6">
+    <!-- Card 1: Preferensi Game & Kategori -->
+    <div class="rounded-xl border border-border bg-card p-5 sm:p-6 flex flex-col gap-4 shadow-sm">
+      <div class="flex flex-wrap items-center justify-between gap-3 border-b border-border/60 pb-3">
+        <div>
+          <h2 class="text-[14px] font-bold text-white tracking-wide font-heading flex items-center gap-2">
+            <i class="ph-bold ph-sliders-horizontal text-red"></i>
+            <span>Preferensi Game &amp; Olahraga</span>
+          </h2>
+          <p class="text-xs text-muted mt-0.5">Kelola kategori serta daftar game Esports dan Olahraga Fisik yang kamu mainkan.</p>
+        </div>
+        <a
+          href="<?= $basePath ?>pages/kuesioner.php?step=2"
+          class="inline-flex items-center gap-1.5 h-9 px-4 rounded-md border border-red bg-red/10 text-red hover:bg-red hover:text-white text-xs font-bold transition-all"
+        >
+          <i class="ph-bold ph-pencil-simple"></i>
+          <span>Ubah Game &amp; Olahraga</span>
+        </a>
+      </div>
+
+      <div class="flex flex-wrap items-center gap-3 text-xs">
+        <span class="text-muted">Kategori aktif:</span>
+        <span class="px-2.5 py-1 rounded bg-card-alt border border-border text-white font-semibold uppercase text-[11px]">
+          <?= htmlspecialchars($profileLoggedIn ? ($profileUser['pref_category'] ?: 'Keduanya') : 'Mode Tamu', ENT_QUOTES, 'UTF-8') ?>
+        </span>
+      </div>
+    </div>
+
+    <!-- Card 2: Keamanan Kata Sandi -->
+    <div class="rounded-xl border border-border bg-card p-5 sm:p-6 flex flex-col gap-4 shadow-sm">
+      <div class="border-b border-border/60 pb-3">
+        <h2 class="text-[14px] font-bold text-white tracking-wide font-heading flex items-center gap-2">
+          <i class="ph-bold ph-lock-key text-red"></i>
+          <span>Keamanan &amp; Kata Sandi</span>
+        </h2>
+        <p class="text-xs text-muted mt-0.5">Perbarui kata sandi akun Anda secara berkala untuk menjaga keamanan profil.</p>
+      </div>
+
+      <?php if ($profileLoggedIn): ?>
+      <form id="settings-password-form" class="grid grid-cols-1 md:grid-cols-3 gap-4" onsubmit="window.handleChangePassword && window.handleChangePassword(event)">
+        <div class="flex flex-col gap-1.5">
+          <label for="setting-old-pass" class="text-[11px] font-medium text-muted">Kata Sandi Saat Ini</label>
+          <input type="password" id="setting-old-pass" required maxlength="128" placeholder="Masukkan sandi lama" class="w-full h-11 rounded-md border border-border bg-card-alt px-3.5 text-[13px] text-white outline-none focus:border-red" />
+        </div>
+        <div class="flex flex-col gap-1.5">
+          <label for="setting-new-pass" class="text-[11px] font-medium text-muted">Kata Sandi Baru</label>
+          <input type="password" id="setting-new-pass" required minlength="6" maxlength="128" placeholder="Min. 6 karakter" class="w-full h-11 rounded-md border border-border bg-card-alt px-3.5 text-[13px] text-white outline-none focus:border-red" />
+        </div>
+        <div class="flex flex-col gap-1.5">
+          <label for="setting-confirm-pass" class="text-[11px] font-medium text-muted">Ulangi Sandi Baru</label>
+          <input type="password" id="setting-confirm-pass" required minlength="6" maxlength="128" placeholder="Ulangi sandi baru" class="w-full h-11 rounded-md border border-border bg-card-alt px-3.5 text-[13px] text-white outline-none focus:border-red" />
+        </div>
+        <div class="md:col-span-3 flex justify-end pt-1">
+          <button type="submit" id="btn-save-password" class="btn-profile-save cursor-pointer">
+            Simpan Kata Sandi Baru
+          </button>
+        </div>
+      </form>
+      <?php else: ?>
+      <p class="text-xs text-muted">Silakan masuk ke akun Anda terlebih dahulu untuk mengganti kata sandi.</p>
+      <?php endif; ?>
+    </div>
+  </div>
 
 </main>
 

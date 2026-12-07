@@ -69,6 +69,9 @@ foreach ($daftarScrim as $s) {
     <button type="button" class="scrim-time-tab border-b-[3px] border-transparent text-muted py-2 px-1 hover:text-white hover:border-muted transition-colors relative top-[1px] whitespace-nowrap cursor-pointer" data-tab="weekend">
       Akhir Pekan
     </button>
+    <button type="button" class="scrim-time-tab border-b-[3px] border-transparent text-muted py-2 px-1 hover:text-white hover:border-muted transition-colors relative top-[1px] whitespace-nowrap cursor-pointer" data-tab="akan_datang">
+      Akan Datang
+    </button>
     <button type="button" class="scrim-time-tab border-b-[3px] border-transparent text-muted py-2 px-1 hover:text-white hover:border-muted transition-colors relative top-[1px] whitespace-nowrap cursor-pointer" data-tab="online">
       Online Saja
     </button>

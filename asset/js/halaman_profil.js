@@ -19,25 +19,38 @@ const GAME_ICON_MAP = {
   "Voli": "asset/icon/voli.svg"
 };
 
-// Render chip icon minat berdasarkan hasil kuesioner dari localStorage
+// Render chip icon minat berdasarkan data akun DB atau localStorage
 function renderProfileInterestBadges() {
   const container = document.getElementById("profile-interest-badges");
   if (!container) return;
 
   const basePath = "../../";
+  const auth = window.MABAR_AUTH || {};
   let savedGames = [];
-  try {
-    savedGames = JSON.parse(localStorage.getItem("mabar_pref_games") || "[]");
-  } catch (e) {
-    savedGames = [];
+
+  if (auth.authenticated && auth.user && Array.isArray(auth.user.pref_games)) {
+    savedGames = auth.user.pref_games;
+    try {
+      localStorage.setItem("mabar_pref_games", JSON.stringify(savedGames));
+    } catch (e) {}
+  } else {
+    try {
+      savedGames = JSON.parse(localStorage.getItem("mabar_pref_games") || "[]");
+    } catch (e) {
+      savedGames = [];
+    }
   }
 
-  // Jika belum ada game yang tersimpan, berikan game populer default
-  if (!savedGames || savedGames.length === 0) {
+  if (!auth.authenticated && (!savedGames || savedGames.length === 0)) {
     savedGames = ["Valorant", "Mobile Legends", "Futsal"];
   }
 
-  const sportsList = ["Futsal", "Bulu Tangkis", "Basket", "Billiard", "Padel", "Lari", "Sepak Bola", "Tenis", "Voli"];
+  if (!savedGames || savedGames.length === 0) {
+    container.innerHTML = `<span class="text-xs text-muted italic">Belum ada game atau olahraga dipilih. Klik "Ubah di Kuesioner" untuk mengatur.</span>`;
+    return;
+  }
+
+  const sportsList = ["Futsal", "Bulu Tangkis", "Basket", "Basket Ball", "Billiard", "Padel", "Lari", "Running", "Sepak Bola", "Tenis", "Voli"];
 
   container.innerHTML = savedGames.map(game => {
     const iconFile = GAME_ICON_MAP[game] || "asset/icon/Logo1.svg";
@@ -368,3 +381,74 @@ document.addEventListener("DOMContentLoaded", () => {
     }
   });
 });
+
+window.switchProfileTab = function(tab) {
+  const mainPanel = document.getElementById("profile-main-panel");
+  const settingsPanel = document.getElementById("profile-settings-panel");
+  const btnProfile = document.getElementById("profile-tab-btn-profile");
+  const btnSettings = document.getElementById("profile-tab-btn-settings");
+  if (!mainPanel || !settingsPanel) return;
+
+  const isSettings = tab === "settings";
+  mainPanel.classList.toggle("hidden", isSettings);
+  settingsPanel.classList.toggle("hidden", !isSettings);
+
+  if (btnProfile) {
+    btnProfile.classList.toggle("border-red", !isSettings);
+    btnProfile.classList.toggle("text-white", !isSettings);
+    btnProfile.classList.toggle("font-semibold", !isSettings);
+    btnProfile.classList.toggle("border-transparent", isSettings);
+    btnProfile.classList.toggle("text-muted", isSettings);
+  }
+  if (btnSettings) {
+    btnSettings.classList.toggle("border-red", isSettings);
+    btnSettings.classList.toggle("text-white", isSettings);
+    btnSettings.classList.toggle("font-semibold", isSettings);
+    btnSettings.classList.toggle("border-transparent", !isSettings);
+    btnSettings.classList.toggle("text-muted", !isSettings);
+  }
+};
+
+window.handleChangePassword = async function(e) {
+  if (e) e.preventDefault();
+  const oldPass = document.getElementById("setting-old-pass")?.value || "";
+  const newPass = document.getElementById("setting-new-pass")?.value || "";
+  const confirmPass = document.getElementById("setting-confirm-pass")?.value || "";
+  const btn = document.getElementById("btn-save-password");
+
+  const prevHtml = btn ? btn.innerHTML : "Simpan Kata Sandi Baru";
+  if (btn) {
+    btn.disabled = true;
+    btn.innerHTML = `<i class="ph ph-circle-notch animate-spin mr-1.5"></i> Menyimpan...`;
+  }
+
+  try {
+    const res = await fetch(`${window.MABAR_BASE_PATH || "../../"}api/profile/change_password.php`, {
+      method: "POST",
+      headers: { "Content-Type": "application/json", Accept: "application/json" },
+      credentials: "same-origin",
+      body: JSON.stringify({
+        current_password: oldPass,
+        new_password: newPass,
+        confirm_password: confirmPass
+      })
+    });
+    const data = await res.json();
+    if (!res.ok || !data || data.ok === false) {
+      throw new Error((data && data.message) || "Gagal memperbarui kata sandi.");
+    }
+    document.getElementById("settings-password-form")?.reset();
+    if (typeof window.tampilkanNotifikasi === "function") {
+      window.tampilkanNotifikasi(data.message || "Kata sandi diperbarui!", "sukses");
+    }
+  } catch (err) {
+    if (typeof window.tampilkanNotifikasi === "function") {
+      window.tampilkanNotifikasi(err.message || "Gagal memperbarui kata sandi.", "error");
+    }
+  } finally {
+    if (btn) {
+      btn.disabled = false;
+      btn.innerHTML = prevHtml;
+    }
+  }
+};

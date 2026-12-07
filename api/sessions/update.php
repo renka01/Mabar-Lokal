@@ -31,12 +31,10 @@ try {
     if ($title === '' || mb_strlen($title) < 3) {
         jsonError('Nama sesi minimal 3 karakter.', 422);
     }
-    if (mb_strlen($title) > 50) {
-        $title = mb_substr($title, 0, 50);
-    }
-    if (mb_strlen($description) > 250) {
-        $description = mb_substr($description, 0, 250);
-    }
+    validateMaxLength($title, 50, 'Nama sesi');
+    validateMaxLength($description, 120, 'Deskripsi sesi');
+    validateMaxLength($startTime, 10, 'Jam mulai');
+    validateMaxLength($endTime, 10, 'Jam selesai');
 
     if (!in_array($joinRule, ['Langsung Gabung', 'Otomatis', 'Ask For Join'], true)) {
         $joinRule = 'Ask For Join';
@@ -55,14 +53,21 @@ try {
 
     $rulesRaw = $input['rules'] ?? [];
     if (is_string($rulesRaw)) {
+        validateMaxLength($rulesRaw, 500, 'Aturan sesi');
         $rulesRaw = preg_split('/\r\n|\r|\n/', $rulesRaw) ?: [];
     }
     $rules = [];
     if (is_array($rulesRaw)) {
+        $totalRuleLen = 0;
         foreach ($rulesRaw as $r) {
             $clean = trim((string) $r);
             if ($clean !== '') {
-                $rules[] = mb_substr($clean, 0, 120);
+                validateMaxLength($clean, 120, 'Tiap baris aturan sesi');
+                $totalRuleLen += mb_strlen($clean);
+                if ($totalRuleLen > 500) {
+                    jsonError('Total panjang aturan sesi maksimal 500 karakter.', 422);
+                }
+                $rules[] = $clean;
             }
         }
     }
@@ -73,7 +78,9 @@ try {
         foreach ($specsRaw as $k => $v) {
             $cleanKey = preg_replace('/[^a-zA-Z0-9_]/', '', (string) $k);
             if ($cleanKey !== '') {
-                $specs[$cleanKey] = mb_substr(trim((string) $v), 0, 120);
+                $valStr = trim((string) $v);
+                validateMaxLength($valStr, 255, 'Parameter khusus sesi');
+                $specs[$cleanKey] = $valStr;
             }
         }
     }

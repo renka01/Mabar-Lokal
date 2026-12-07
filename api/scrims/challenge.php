@@ -17,9 +17,12 @@ if ($scrimKey === '') {
 if ($teamName === '' || mb_strlen($teamName) < 2) {
     jsonError('Nama tim penantang minimal 2 karakter.', 422);
 }
+validateMaxLength($teamName, 40, 'Nama tim penantang');
 if ($contact === '') {
     jsonError('Kontak kapten wajib diisi.', 422);
 }
+validateMaxLength($contact, 40, 'Kontak kapten');
+validateMaxLength($message, 300, 'Catatan untuk lawan');
 
 try {
     $pdo   = getDB();

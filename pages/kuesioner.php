@@ -261,6 +261,19 @@ $authData  = $authUser ? publicUserPayload($authUser) : null;
         <p class="text-xs sm:text-sm text-muted mt-2 leading-relaxed">
           Pilih satu atau lebih game yang biasa kamu mainkan. Kamu bisa mengubahnya kapan saja di halaman profil.
         </p>
+
+        <!-- Category View Switcher di Step 2 agar bisa edit Esports & Olahraga sekaligus -->
+        <div class="flex flex-wrap items-center justify-center gap-2 mt-4">
+          <button type="button" id="step2-tab-keduanya" onclick="setStep2View('keduanya')" class="px-3.5 py-1.5 rounded-full text-xs font-bold border border-amber-500/40 bg-amber-500/15 text-amber-300 cursor-pointer transition-all">
+            Semua (Esports &amp; Olahraga)
+          </button>
+          <button type="button" id="step2-tab-esports" onclick="setStep2View('esports')" class="px-3.5 py-1.5 rounded-full text-xs font-semibold border border-border bg-card-alt text-muted hover:text-white cursor-pointer transition-all">
+            Esports Saja
+          </button>
+          <button type="button" id="step2-tab-olahraga" onclick="setStep2View('olahraga')" class="px-3.5 py-1.5 rounded-full text-xs font-semibold border border-border bg-card-alt text-muted hover:text-white cursor-pointer transition-all">
+            Olahraga Saja
+          </button>
+        </div>
       </div>
 
       <!-- Grid Pilihan Game (Esports) -->
@@ -497,25 +510,14 @@ $authData  = $authUser ? publicUserPayload($authUser) : null;
       }
     }
 
-    function goToStep2() {
-      if (!selectedCategory) return;
-
-      document.getElementById('step-1-container').classList.add('hidden');
-      document.getElementById('step-2-container').classList.remove('hidden');
-
-      // Update category label pill in Step 2 header
-      const catLabel = selectedCategory === 'esports' ? 'Esports' : (selectedCategory === 'olahraga' ? 'Olahraga Fisik' : 'Esports & Olahraga');
-      const labelChosen = document.getElementById('label-cat-chosen');
-      if (labelChosen) labelChosen.textContent = catLabel;
-
-      // Filter displayed lists based on category
+    function setStep2View(cat) {
       const wrapperEsports = document.getElementById('wrapper-games-esports');
       const wrapperOlahraga = document.getElementById('wrapper-games-olahraga');
 
-      if (selectedCategory === 'esports') {
+      if (cat === 'esports') {
         wrapperEsports.classList.remove('hidden');
         wrapperOlahraga.classList.add('hidden');
-      } else if (selectedCategory === 'olahraga') {
+      } else if (cat === 'olahraga') {
         wrapperEsports.classList.add('hidden');
         wrapperOlahraga.classList.remove('hidden');
       } else {
@@ -523,6 +525,33 @@ $authData  = $authUser ? publicUserPayload($authUser) : null;
         wrapperOlahraga.classList.remove('hidden');
       }
 
+      const activeStyles = {
+        keduanya: 'px-3.5 py-1.5 rounded-full text-xs font-bold border border-amber-500/40 bg-amber-500/15 text-amber-300 cursor-pointer transition-all',
+        esports: 'px-3.5 py-1.5 rounded-full text-xs font-bold border border-red/40 bg-red/15 text-red cursor-pointer transition-all',
+        olahraga: 'px-3.5 py-1.5 rounded-full text-xs font-bold border border-[#19d66b]/40 bg-[#19d66b]/15 text-[#19d66b] cursor-pointer transition-all'
+      };
+      const inactiveStyle = 'px-3.5 py-1.5 rounded-full text-xs font-semibold border border-border bg-card-alt text-muted hover:text-white cursor-pointer transition-all';
+
+      ['keduanya', 'esports', 'olahraga'].forEach((key) => {
+        const btn = document.getElementById('step2-tab-' + key);
+        if (btn) {
+          btn.className = (key === cat) ? activeStyles[key] : inactiveStyle;
+        }
+      });
+    }
+
+    function goToStep2(forceAllView = false) {
+      if (!selectedCategory) selectedCategory = 'keduanya';
+
+      document.getElementById('step-1-container').classList.add('hidden');
+      document.getElementById('step-2-container').classList.remove('hidden');
+
+      const viewCat = forceAllView ? 'keduanya' : selectedCategory;
+      const catLabel = viewCat === 'esports' ? 'Esports' : (viewCat === 'olahraga' ? 'Olahraga Fisik' : 'Esports & Olahraga');
+      const labelChosen = document.getElementById('label-cat-chosen');
+      if (labelChosen) labelChosen.textContent = catLabel;
+
+      setStep2View(viewCat);
       window.scrollTo({ top: 0, behavior: 'smooth' });
     }
 
@@ -548,7 +577,14 @@ $authData  = $authUser ? publicUserPayload($authUser) : null;
     async function finishQuestionnaire() {
       const finishBtn = document.getElementById('btn-finish');
       const gamesArray = Array.from(selectedGames);
-      const chosenCategory = selectedCategory || 'keduanya';
+      const sportsSet = new Set(['Futsal', 'Bulu Tangkis', 'Basket', 'Billiard', 'Padel', 'Lari', 'Sepak Bola', 'Tenis', 'Voli']);
+      const hasEsports = gamesArray.some((g) => !sportsSet.has(g));
+      const hasSport = gamesArray.some((g) => sportsSet.has(g));
+
+      let chosenCategory = selectedCategory || 'keduanya';
+      if (hasEsports && hasSport) chosenCategory = 'keduanya';
+      else if (hasEsports) chosenCategory = 'esports';
+      else if (hasSport) chosenCategory = 'olahraga';
 
       localStorage.setItem('mabar_pref_category', chosenCategory);
       localStorage.setItem('mabar_pref_games', JSON.stringify(gamesArray));
@@ -615,6 +651,11 @@ $authData  = $authUser ? publicUserPayload($authUser) : null;
 
       if (savedCat) {
         selectCategory(savedCat);
+      }
+
+      const params = new URLSearchParams(window.location.search);
+      if (params.get('step') === '2') {
+        goToStep2(true);
       }
     });
   </script>

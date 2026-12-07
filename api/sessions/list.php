@@ -12,6 +12,7 @@ $offset        = max(0, (int) ($_GET['offset'] ?? 0));
 
 try {
     $pdo = getDB();
+    mabarCleanupExpiredSessions($pdo);
 
     $where  = ["s.status IN ('open', 'full')"];
     $params = [];
@@ -72,8 +73,10 @@ try {
     $listStmt->execute($listParams);
     $rows         = $listStmt->fetchAll();
 
-    $sessionIds = array_map(fn($r) => (int) $r['id'], $rows);
-    $avatarsMap = [];
+    $sessionIds  = array_map(fn($r) => (int) $r['id'], $rows);
+    $avatarsMap  = [];
+    $myRoleMap   = [];
+    $currentUid  = currentUserId();
     if (!empty($sessionIds)) {
         $placeholders = implode(',', array_fill(0, count($sessionIds), '?'));
         $avStmt = $pdo->prepare("
@@ -96,13 +99,27 @@ try {
                 ];
             }
         }
+
+        if ($currentUid !== null) {
+            $roleStmt = $pdo->prepare("
+                SELECT session_id, role
+                FROM mabar_participants
+                WHERE user_id = ? AND session_id IN ({$placeholders})
+            ");
+            $roleStmt->execute(array_merge([$currentUid], $sessionIds));
+            foreach ($roleStmt->fetchAll() as $rRow) {
+                $myRoleMap[(int) $rRow['session_id']] = (string) $rRow['role'];
+            }
+        }
     }
 
     $sessions = [];
     $featured = null;
     foreach ($rows as $r) {
-        $r['avatars'] = $avatarsMap[(int) $r['id']] ?? [];
+        $sid = (int) $r['id'];
+        $r['avatars'] = $avatarsMap[$sid] ?? [];
         $card = mabarFormatSessionCard($r);
+        $card['my_role'] = $myRoleMap[$sid] ?? null;
         if ($featured === null && $card['is_featured']) {
             $featured = $card;
         }

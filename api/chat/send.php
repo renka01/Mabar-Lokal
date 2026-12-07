@@ -15,9 +15,7 @@ if ($threadId <= 0) {
 if ($body === '') {
     jsonError('Pesan tidak boleh kosong.', 422);
 }
-if (mb_strlen($body) > 1000) {
-    $body = mb_substr($body, 0, 1000);
-}
+validateMaxLength($body, 1000, 'Isi pesan');
 
 try {
     $pdo = getDB();

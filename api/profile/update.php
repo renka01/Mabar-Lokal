@@ -14,18 +14,18 @@ $bio   = trim((string) ($input['bio'] ?? ''));
 if ($name === '' || mb_strlen($name) < 2) {
     jsonError('Nama profil minimal 2 karakter.', 422);
 }
-
-if (mb_strlen($name) > 100) {
-    jsonError('Nama profil maksimal 100 karakter.', 422);
-}
+validateMaxLength($name, 50, 'Nama profil');
 
 if ($email === '' || !filter_var($email, FILTER_VALIDATE_EMAIL)) {
     jsonError('Masukkan alamat email yang valid.', 422);
 }
+validateMaxLength($email, 150, 'Alamat email');
 
 if ($city === '') {
     $city = (string) ($user['city'] ?: 'Kota Malang');
 }
+validateMaxLength($city, 60, 'Lokasi / kota');
+validateMaxLength($bio, 100, 'Deskripsi profil');
 
 if ($phone !== '' && !validateIndonesianPhone($phone)) {
     jsonError('Nomor WhatsApp/HP tidak valid. Gunakan format seluler Indonesia aktif (contoh: 08123456789).', 422);

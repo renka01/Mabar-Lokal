@@ -222,7 +222,7 @@ document.addEventListener('DOMContentLoaded', () => {
 
     try {
       const data = await postSessionApi('join.php', { session_id: sessionSlug });
-      kirimNotif(data.message || 'Berhasil bergabung ke lobby sesi!', 'success');
+      kirimNotif(data.message || 'Berhasil bergabung ke lobby sesi!', data.pending ? 'success' : 'success');
       setTimeout(() => window.location.reload(), 450);
     } catch (err) {
       btnGabungSesi.disabled = false;
@@ -435,6 +435,7 @@ document.addEventListener('DOMContentLoaded', () => {
   const modalPlayerBio        = document.getElementById('modal-player-bio');
   const modalPlayerCity       = document.getElementById('modal-player-city');
   let activeModalPlayerName   = '';
+  let activeModalPlayerUserId = 0;
 
   function bukaModalProfil(row) {
     if (!modalPlayerProfile || !row) return;
@@ -446,6 +447,7 @@ document.addEventListener('DOMContentLoaded', () => {
     const avatar   = row.dataset.playerAvatar || '';
     const bio      = row.dataset.playerBio || '';
     const isSelf   = row.dataset.playerIsSelf === '1';
+    const uid      = parseInt(row.dataset.userId || '0', 10) || 0;
     let userGames  = [];
     try {
       const parsed = JSON.parse(row.dataset.playerGames || '[]');
@@ -453,6 +455,7 @@ document.addEventListener('DOMContentLoaded', () => {
     } catch (e) {}
 
     activeModalPlayerName = nama;
+    activeModalPlayerUserId = uid;
 
     if (modalPlayerName) modalPlayerName.textContent = nama;
     if (modalPlayerRank) modalPlayerRank.textContent = rank;
@@ -466,8 +469,8 @@ document.addEventListener('DOMContentLoaded', () => {
       ? window.mabarResolveAsset
       : (src) => (src && !/^(?:data:|blob:|https?:\/\/|\/)/i.test(src) ? basePath + src : src);
 
-    const selfAvatar = isSelf ? (localStorage.getItem('mabar_profile_avatar') || avatar) : avatar;
-    const finalAvatar = selfAvatar ? resolveAsset(selfAvatar) : '';
+    const authAvatar = isSelf ? (window.MABAR_AUTH?.user?.avatar_path || localStorage.getItem('mabar_profile_avatar') || avatar) : avatar;
+    const finalAvatar = authAvatar ? resolveAsset(authAvatar) : '';
 
     if (finalAvatar && modalPlayerAvatarImg) {
       modalPlayerAvatarImg.src = finalAvatar;
@@ -541,10 +544,10 @@ document.addEventListener('DOMContentLoaded', () => {
   document.getElementById('btn-modal-close-action')?.addEventListener('click', tutupModalProfil);
   document.querySelector('.modal-profile-backdrop')?.addEventListener('click', tutupModalProfil);
 
-  function handleKirimPesan(namaTarget) {
+  function handleKirimPesan(namaTarget, targetUserId = 0) {
     tutupModalProfil();
     if (window.MabarChat && typeof window.MabarChat.openWith === 'function') {
-      window.MabarChat.openWith(namaTarget, 'Pemain Sesi Mabar');
+      window.MabarChat.openWith(namaTarget, 'Pemain Sesi Mabar', targetUserId);
     } else if (typeof window.openChat === 'function') {
       window.openChat();
     }
@@ -552,13 +555,40 @@ document.addEventListener('DOMContentLoaded', () => {
   }
 
   document.getElementById('btn-modal-send-dm')?.addEventListener('click', () => {
-    handleKirimPesan(activeModalPlayerName);
+    handleKirimPesan(activeModalPlayerName, activeModalPlayerUserId);
   });
 
   document.addEventListener('click', (e) => {
     const trigger = e.target.closest('.btn-send-dm-menu');
     if (trigger) {
-      handleKirimPesan(trigger.dataset.name || 'Pemain');
+      const row = trigger.closest('[data-player-row="1"]');
+      const uid = parseInt(row?.dataset?.userId || '0', 10) || 0;
+      handleKirimPesan(trigger.dataset.name || 'Pemain', uid);
+    }
+  });
+
+  document.addEventListener('click', async (e) => {
+    const approveBtn = e.target.closest('.btn-approve-join');
+    const rejectBtn  = e.target.closest('.btn-reject-join');
+    const actionBtn  = approveBtn || rejectBtn;
+    if (!actionBtn) return;
+
+    const isAccepted   = Boolean(approveBtn);
+    const targetUserId = parseInt(actionBtn.dataset.userId || '0', 10);
+    if (!targetUserId) return;
+
+    actionBtn.disabled = true;
+    try {
+      const data = await postSessionApi('approve_join.php', {
+        session_id: sessionSlug,
+        target_user_id: targetUserId,
+        accept: isAccepted
+      });
+      kirimNotif(data.message || 'Status permintaan diperbarui.', isAccepted ? 'success' : 'error');
+      setTimeout(() => window.location.reload(), 450);
+    } catch (err) {
+      actionBtn.disabled = false;
+      kirimNotif(err.message || 'Gagal memproses permintaan gabung.', 'error');
     }
   });
 

@@ -16,13 +16,12 @@ if ($name === '' || mb_strlen($name) < 2) {
     jsonError('Nama lengkap minimal 2 karakter.', 422);
 }
 
-if (mb_strlen($name) > 100) {
-    jsonError('Nama lengkap maksimal 100 karakter.', 422);
-}
+validateMaxLength($name, 50, 'Nama lengkap');
 
 if ($email === '' || !filter_var($email, FILTER_VALIDATE_EMAIL)) {
     jsonError('Masukkan alamat email yang valid.', 422);
 }
+validateMaxLength($email, 150, 'Alamat email');
 
 if (!validateIndonesianPhone($phoneRaw)) {
     jsonError('Nomor WhatsApp tidak valid. Gunakan nomor seluler Indonesia aktif (contoh: 08123456789).', 422);
@@ -31,10 +30,12 @@ if (!validateIndonesianPhone($phoneRaw)) {
 if ($city === '') {
     jsonError('Silakan pilih kota domisili Anda.', 422);
 }
+validateMaxLength($city, 80, 'Kota domisili');
 
 if (strlen($password) < 6) {
     jsonError('Kata sandi minimal harus 6 karakter.', 422);
 }
+validateMaxLength($password, 128, 'Kata sandi');
 
 if ($password !== $confirmPassword) {
     jsonError('Kata sandi dan konfirmasi kata sandi tidak cocok.', 422);

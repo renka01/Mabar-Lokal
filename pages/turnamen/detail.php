@@ -63,10 +63,12 @@ foreach ($allTeams as $tm) {
     }
 }
 
-$isHost     = ($currentUserId !== null && $turnamen['creator_user_id'] !== null && $currentUserId === (int) $turnamen['creator_user_id']);
-$isMember   = (!$isHost && $myTeam !== null);
-$isVisitor  = !$isHost && !$isMember;
-$activeRole = $isHost ? 'host' : ($isMember ? 'member' : 'visitor');
+$isHost      = ($currentUserId !== null && $turnamen['creator_user_id'] !== null && $currentUserId === (int) $turnamen['creator_user_id']);
+$isMember    = (!$isHost && $myTeam !== null);
+$isVisitor   = !$isHost && !$isMember;
+$canRegister = !empty($turnamen['can_register']);
+$rosterSize  = max(1, (int) ($turnamen['roster_size'] ?? 5));
+$activeRole  = $isHost ? 'host' : ($isMember ? 'member' : 'visitor');
 
 $rosterTeams = $verifiedTeams;
 if ($myTeam !== null && $myTeam['status'] === 'pending') {
@@ -208,7 +210,19 @@ $posterSrc      = htmlspecialchars(resolveMediaUrl($posterRelative, $basePath), 
           </div>
 
           <!-- Tombol Aksi Otomatis Sesuai Peran -->
-          <div>
+          <div class="flex flex-wrap items-center justify-center sm:justify-end gap-2">
+            <?php if (!$isHost && !empty($turnamen['creator_user_id'])): ?>
+              <button
+                type="button"
+                onclick="window.MabarChat && window.MabarChat.openWith('<?= addslashes($turnamen['creator_name']) ?>', 'Penyelenggara <?= addslashes($turnamen['judul']) ?>', <?= (int) $turnamen['creator_user_id'] ?>)"
+                class="btn-trn-action inline-flex items-center justify-center h-10 px-4 rounded-md border border-border bg-card-alt text-white hover:border-red hover:text-red text-[12px] font-semibold leading-none transition-all active:scale-95 cursor-pointer gap-1.5"
+                title="Hubungi penyelenggara turnamen melalui chat"
+              >
+                <i class="ph-bold ph-chat-circle-dots"></i>
+                <span>Chat Penyelenggara</span>
+              </button>
+            <?php endif; ?>
+
             <?php if ($isHost): ?>
               <div class="flex items-center gap-2">
                 <button
@@ -229,17 +243,8 @@ $posterSrc      = htmlspecialchars(resolveMediaUrl($posterRelative, $basePath), 
                 </button>
               </div>
             <?php elseif ($isMember): ?>
-              <!-- <div class="flex items-center gap-2">
-                <a
-                  href="https://discord.gg"
-                  target="_blank"
-                  class="btn-trn-action tournament-discord-link inline-flex items-center justify-center h-10 px-5 rounded-md text-[13px] font-bold tracking-wide leading-none transition-all active:scale-95 text-center cursor-pointer gap-2"
-                >
-                  <i class="ph-bold ph-discord-logo text-base"></i>
-                  <span>Lobby Discord</span>
-                </a>
-              </div> -->
-            <?php else: ?>
+              <!-- Member registered -->
+            <?php elseif ($canRegister): ?>
               <button
                 type="button"
                 onclick="switchDetailTab('daftar')"
@@ -248,6 +253,11 @@ $posterSrc      = htmlspecialchars(resolveMediaUrl($posterRelative, $basePath), 
                 <i class="ph-bold ph-ticket text-base"></i>
                 <span>Daftar Tim Sekarang</span>
               </button>
+            <?php else: ?>
+              <span class="inline-flex items-center justify-center h-10 px-4 rounded-md border border-border bg-card-alt text-muted text-xs font-semibold gap-1.5">
+                <i class="ph-bold ph-lock-simple"></i>
+                <span>Pendaftaran Ditutup</span>
+              </span>
             <?php endif; ?>
           </div>
         </div>
@@ -496,7 +506,7 @@ $posterSrc      = htmlspecialchars(resolveMediaUrl($posterRelative, $basePath), 
                 </div>
               </div>
               <div class="text-right shrink-0 pr-1">
-                <div class="text-[15px] sm:text-[16px] font-black text-[#F9A826]">60% Total Hadiah</div>
+                <div class="text-[15px] sm:text-[16px] font-black text-[#F9A826]" id="info-prize-j1"><?= htmlspecialchars($turnamen['distribusi']['Juara 1'] ?? '60% Total Hadiah', ENT_QUOTES, 'UTF-8') ?></div>
               </div>
             </div>
 
@@ -515,7 +525,7 @@ $posterSrc      = htmlspecialchars(resolveMediaUrl($posterRelative, $basePath), 
                 </div>
               </div>
               <div class="text-right shrink-0 pr-1">
-                <div class="text-[15px] sm:text-[16px] font-bold text-slate-200">30% Total Hadiah</div>
+                <div class="text-[15px] sm:text-[16px] font-bold text-slate-200" id="info-prize-j2"><?= htmlspecialchars($turnamen['distribusi']['Juara 2'] ?? '30% Total Hadiah', ENT_QUOTES, 'UTF-8') ?></div>
               </div>
             </div>
 
@@ -534,7 +544,7 @@ $posterSrc      = htmlspecialchars(resolveMediaUrl($posterRelative, $basePath), 
                 </div>
               </div>
               <div class="text-right shrink-0 pr-1">
-                <div class="text-[15px] sm:text-[16px] font-bold text-amber-400">10% Total Hadiah</div>
+                <div class="text-[15px] sm:text-[16px] font-bold text-amber-400" id="info-prize-j3"><?= htmlspecialchars($turnamen['distribusi']['Juara 3'] ?? '10% Total Hadiah', ENT_QUOTES, 'UTF-8') ?></div>
               </div>
             </div>
           </div>
@@ -635,7 +645,7 @@ $posterSrc      = htmlspecialchars(resolveMediaUrl($posterRelative, $basePath), 
 
             <div class="flex items-center justify-between px-3.5 py-2.5 rounded-lg border transition-all cursor-pointer hover:border-amber-400/60 group"
                  style="background: rgba(245, 158, 11, 0.06); border: 1px solid rgba(245, 158, 11, 0.22);"
-                 onclick="window.bukaProfilPemainTurnamen && window.bukaProfilPemainTurnamen('<?= addslashes($team['kapten']) ?>', 'Kapten Tim', true, '<?= addslashes($team['nama']) ?>', '<?= addslashes($team['kota']) ?>', <?= $isUser ? 'true' : 'false' ?>)"
+                 onclick="window.bukaProfilPemainTurnamen && window.bukaProfilPemainTurnamen('<?= addslashes($team['kapten']) ?>', 'Kapten Tim', true, '<?= addslashes($team['nama']) ?>', '<?= addslashes($team['kota']) ?>', <?= $isUser ? 'true' : 'false' ?>, '<?= addslashes($team['captain_avatar'] ?? '') ?>', <?= (int) ($team['user_id'] ?? 0) ?>)"
                  title="Klik untuk melihat profil Kapten Tim">
               <div class="flex items-center gap-2.5 min-w-0">
                 <div class="w-7 h-7 rounded-full overflow-hidden flex items-center justify-center shrink-0 shadow-sm <?= $isUser ? 'lobby-self-avatar' : '' ?>" style="background: rgba(245, 158, 11, 0.2); color: #fbbf24;">
@@ -676,7 +686,7 @@ $posterSrc      = htmlspecialchars(resolveMediaUrl($posterRelative, $basePath), 
                 type="button"
                 class="flex items-center gap-2 px-2 py-2 rounded-lg border text-left transition-all hover:border-red hover:bg-[#141f2d] cursor-pointer group shadow-sm"
                 style="background-color: #0b121b; border-color: #202b3a;"
-                onclick="window.bukaProfilPemainTurnamen && window.bukaProfilPemainTurnamen('<?= addslashes($player) ?>', '<?= $isCaptain ? 'Kapten / Utama' : 'Roster Utama' ?>', <?= $isCaptain ? 'true' : 'false' ?>, '<?= addslashes($team['nama']) ?>', '<?= addslashes($team['kota']) ?>', <?= ($isUser && $isCaptain) ? 'true' : 'false' ?>)"
+                onclick="window.bukaProfilPemainTurnamen && window.bukaProfilPemainTurnamen('<?= addslashes($player) ?>', '<?= $isCaptain ? 'Kapten / Utama' : 'Roster Utama' ?>', <?= $isCaptain ? 'true' : 'false' ?>, '<?= addslashes($team['nama']) ?>', '<?= addslashes($team['kota']) ?>', <?= ($isUser && $isCaptain) ? 'true' : 'false' ?>, '<?= $isCaptain ? addslashes($team['captain_avatar'] ?? '') : '' ?>', <?= $isCaptain ? (int) ($team['user_id'] ?? 0) : 0 ?>)"
                 title="Klik untuk melihat profil <?= htmlspecialchars($player, ENT_QUOTES, 'UTF-8') ?>"
               >
                 <div class="w-6 h-6 rounded-full flex items-center justify-center shrink-0 text-[10px] font-black <?= $isCaptain ? 'bg-amber-400/20 text-amber-400 border border-amber-400/50' : 'bg-slate-800 text-slate-300 border border-slate-700' ?>">
@@ -722,13 +732,22 @@ $posterSrc      = htmlspecialchars(resolveMediaUrl($posterRelative, $basePath), 
           <?php else: ?>
           <?php foreach ($pendingTeams as $pt): ?>
           <div class="p-4 rounded-lg border border-border bg-card-alt flex flex-col md:flex-row md:items-center justify-between gap-4">
-            <div>
+            <div class="min-w-0 flex-1">
               <div class="flex items-center gap-2 mb-1">
                 <span class="px-2 py-0.5 rounded text-[10px] font-bold bg-amber-500/15 text-amber-400 uppercase">Menunggu Review</span>
                 <span class="text-xs text-muted"><?= htmlspecialchars($pt['kota'], ENT_QUOTES, 'UTF-8') ?></span>
+                <span class="text-[11px] text-muted">• <?= htmlspecialchars($pt['seed'], ENT_QUOTES, 'UTF-8') ?></span>
               </div>
               <h4 class="text-[14px] font-bold text-white"><?= htmlspecialchars($pt['nama'], ENT_QUOTES, 'UTF-8') ?></h4>
-              <p class="text-xs text-muted">Kapten: <?= htmlspecialchars($pt['kapten'], ENT_QUOTES, 'UTF-8') ?> (Kontak: <?= htmlspecialchars($pt['kontak'] ?: '-', ENT_QUOTES, 'UTF-8') ?>) • <?= count($pt['roster']) ?> Roster Terisi</p>
+              <p class="text-xs text-muted mt-0.5">Kapten: <strong class="text-white"><?= htmlspecialchars($pt['kapten'], ENT_QUOTES, 'UTF-8') ?></strong> (Kontak: <?= htmlspecialchars($pt['kontak'] ?: '-', ENT_QUOTES, 'UTF-8') ?>)</p>
+              <div class="flex flex-wrap gap-1.5 mt-2">
+                <?php foreach ($pt['roster'] as $rIdx => $rName): ?>
+                  <span class="inline-flex items-center gap-1 px-2 py-0.5 rounded bg-[#080f18] border border-border text-[11px] text-white/90">
+                    <span class="text-[10px] font-bold <?= $rIdx === 0 ? 'text-amber-400' : 'text-muted' ?>"><?= $rIdx === 0 ? 'C' : '#' . ($rIdx + 1) ?></span>
+                    <?= htmlspecialchars($rName, ENT_QUOTES, 'UTF-8') ?>
+                  </span>
+                <?php endforeach; ?>
+              </div>
             </div>
             <div class="flex items-center gap-2 shrink-0">
               <button
@@ -797,7 +816,7 @@ $posterSrc      = htmlspecialchars(resolveMediaUrl($posterRelative, $basePath), 
                 required
                 value="<?= htmlspecialchars($turnamen['tanggal']) ?>"
                 class="h-11 w-full rounded-md border border-border bg-card-alt px-3 text-[13px] text-white outline-none transition-colors focus:border-red"
-               maxlength="10"/>
+               maxlength="60"/>
             </div>
 
             <!-- Kota -->
@@ -881,7 +900,7 @@ $posterSrc      = htmlspecialchars(resolveMediaUrl($posterRelative, $basePath), 
               <input
                 type="text"
                 id="edit-trn-j1"
-                value="60% Total Hadiah + Trophy"
+                value="<?= htmlspecialchars($turnamen['distribusi']['Juara 1'] ?? '60% Total Hadiah + Trophy', ENT_QUOTES, 'UTF-8') ?>"
                 class="h-11 w-full rounded-md border border-border bg-card-alt px-3 text-[13px] text-white outline-none transition-colors focus:border-red"
                maxlength="60"/>
             </div>
@@ -893,7 +912,7 @@ $posterSrc      = htmlspecialchars(resolveMediaUrl($posterRelative, $basePath), 
               <input
                 type="text"
                 id="edit-trn-j2"
-                value="30% Total Hadiah + Medali"
+                value="<?= htmlspecialchars($turnamen['distribusi']['Juara 2'] ?? '30% Total Hadiah + Medali', ENT_QUOTES, 'UTF-8') ?>"
                 class="h-11 w-full rounded-md border border-border bg-card-alt px-3 text-[13px] text-white outline-none transition-colors focus:border-red"
                maxlength="60"/>
             </div>
@@ -1083,6 +1102,23 @@ $posterSrc      = htmlspecialchars(resolveMediaUrl($posterRelative, $basePath), 
       </div>
 
       <!-- Panel Visitor: Formulir Pendaftaran Tim Baru -->
+      <?php if (!$isMember && !$canRegister): ?>
+      <div class="max-w-[760px] p-6 rounded-xl border border-border bg-card flex flex-col items-center text-center gap-3 shadow-lg">
+        <div class="w-12 h-12 rounded-full bg-red/10 border border-red/30 text-red flex items-center justify-center text-2xl">
+          <i class="ph-bold ph-lock-simple"></i>
+        </div>
+        <h3 class="text-[17px] font-bold text-white">Pendaftaran Turnamen Telah Ditutup</h3>
+        <p class="text-xs text-muted max-w-md leading-relaxed">
+          <?php if (!empty($turnamen['is_expired'])): ?>
+            Jadwal pelaksanaan turnamen <strong><?= htmlspecialchars($turnamen['judul'], ENT_QUOTES, 'UTF-8') ?></strong> sudah berlalu sehingga pendaftaran tim tidak lagi tersedia.
+          <?php elseif (($turnamen['statusType'] ?? '') === 'live'): ?>
+            Turnamen ini sedang berlangsung dan tidak lagi menerima pendaftaran peserta baru.
+          <?php else: ?>
+            Kuota tim peserta pada turnamen ini sudah penuh.
+          <?php endif; ?>
+        </p>
+      </div>
+      <?php else: ?>
       <div id="panel-visitor-registration" class="<?= $isMember ? 'hidden' : '' ?> max-w-[760px] p-6 rounded-xl border border-border bg-card flex flex-col gap-4 shadow-lg">
         <div>
           <h3 class="text-[18px] font-bold text-white flex items-center gap-2">
@@ -1090,7 +1126,7 @@ $posterSrc      = htmlspecialchars(resolveMediaUrl($posterRelative, $basePath), 
             <span>Formulir Pendaftaran Tim Turnamen</span>
           </h3>
           <p class="text-xs text-muted mt-1 leading-relaxed">
-            Daftarkan tim kamu untuk mengikuti turnamen <strong class="text-white"><?= htmlspecialchars($turnamen['judul']) ?></strong>. Setelah didaftarkan, tim kamu akan langsung masuk ke daftar roster & bagan pertandingan.
+            Daftarkan tim kamu untuk mengikuti turnamen <strong class="text-white"><?= htmlspecialchars($turnamen['judul']) ?></strong>. Setelah didaftarkan, tim kamu akan langsung masuk ke daftar roster &amp; bagan pertandingan.
           </p>
         </div>
 
@@ -1115,7 +1151,7 @@ $posterSrc      = htmlspecialchars(resolveMediaUrl($posterRelative, $basePath), 
               <label for="reg-team-city" class="text-xs font-bold uppercase tracking-wider text-white">
                 Kota / Domisili Tim <span class="text-red">*</span>
               </label>
-              <?php require __DIR__ . '/../../include/city_combobox.php'; ?>
+              <?php $cityComboboxNoOnline = true; require __DIR__ . '/../../include/city_combobox.php'; ?>
             </div>
           </div>
 
@@ -1147,96 +1183,37 @@ $posterSrc      = htmlspecialchars(resolveMediaUrl($posterRelative, $basePath), 
             </div>
           </div>
 
-          <!-- 5 Roster Slot Inputs yang Terstruktur & Rapi -->
+          <!-- Roster Slot Inputs Dinamis Mengikuti Kebutuhan Game / Cabor -->
           <div class="flex flex-col gap-3 pt-2">
             <div class="flex items-center justify-between">
               <label class="text-xs font-bold uppercase tracking-wider text-white flex items-center gap-1.5">
                 <i class="ph-bold ph-users-three text-sm text-red"></i>
-                <span>Susunan 5 Pemain Roster</span> <span class="text-red">*</span>
+                <span>Susunan <?= $rosterSize ?> Pemain Roster (<?= htmlspecialchars($turnamen['game'], ENT_QUOTES, 'UTF-8') ?>)</span> <span class="text-red">*</span>
               </label>
-              <span class="text-[11px] text-muted">Format: In-Game Name (IGN)</span>
+              <span class="text-[11px] text-muted"><?= $isOlahraga ? 'Nama Lengkap Pemain' : 'Format: In-Game Name (IGN)' ?></span>
             </div>
 
             <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
-              <!-- Slot 1: Kapten -->
-              <div class="flex items-center gap-2.5 p-2 rounded-lg border" style="background-color: #0b121b; border-color: rgba(245, 158, 11, 0.35);">
-                <div class="w-7 h-7 rounded-md flex items-center justify-center shrink-0 font-black text-xs text-amber-400 bg-amber-400/20">
-                  <i class="ph-fill ph-crown"></i>
+              <?php for ($rNum = 1; $rNum <= $rosterSize; $rNum++):
+                $isCapSlot = ($rNum === 1);
+                $isFullRow = ($rosterSize % 2 === 1 && $rNum === $rosterSize && $rosterSize > 1);
+              ?>
+              <div class="flex items-center gap-2.5 p-2 rounded-lg border <?= $isFullRow ? 'sm:col-span-2' : '' ?>" style="background-color: #0b121b; border-color: <?= $isCapSlot ? 'rgba(245, 158, 11, 0.35)' : '#202b3a' ?>;">
+                <div class="w-7 h-7 rounded-md flex items-center justify-center shrink-0 font-bold text-xs <?= $isCapSlot ? 'font-black text-amber-400 bg-amber-400/20' : 'text-slate-400 bg-slate-800' ?>">
+                  <?= $isCapSlot ? '<i class="ph-fill ph-crown"></i>' : ('#' . $rNum) ?>
                 </div>
                 <div class="flex-1 min-w-0 pr-1">
                   <input
                     type="text"
-                    id="reg-roster-1"
+                    id="reg-roster-<?= $rNum ?>"
+                    data-roster-input="1"
                     required
-                    placeholder="Pemain 1 (Kapten)"
-                    class="w-full bg-transparent text-[13px] text-white font-semibold outline-none placeholder:text-muted"
+                    placeholder="<?= $isCapSlot ? 'Pemain 1 (Kapten)' : ('Pemain ' . $rNum . ($isOlahraga ? ' (Nama)' : ' (IGN)')) ?>"
+                    class="w-full bg-transparent text-[13px] text-white <?= $isCapSlot ? 'font-semibold' : '' ?> outline-none placeholder:text-muted"
                    maxlength="24"/>
                 </div>
               </div>
-
-              <!-- Slot 2 -->
-              <div class="flex items-center gap-2.5 p-2 rounded-lg border" style="background-color: #0b121b; border-color: #202b3a;">
-                <div class="w-7 h-7 rounded-md flex items-center justify-center shrink-0 font-bold text-xs text-slate-400 bg-slate-800">
-                  #2
-                </div>
-                <div class="flex-1 min-w-0 pr-1">
-                  <input
-                    type="text"
-                    id="reg-roster-2"
-                    required
-                    placeholder="Pemain 2 (IGN)"
-                    class="w-full bg-transparent text-[13px] text-white outline-none placeholder:text-muted"
-                   maxlength="24"/>
-                </div>
-              </div>
-
-              <!-- Slot 3 -->
-              <div class="flex items-center gap-2.5 p-2 rounded-lg border" style="background-color: #0b121b; border-color: #202b3a;">
-                <div class="w-7 h-7 rounded-md flex items-center justify-center shrink-0 font-bold text-xs text-slate-400 bg-slate-800">
-                  #3
-                </div>
-                <div class="flex-1 min-w-0 pr-1">
-                  <input
-                    type="text"
-                    id="reg-roster-3"
-                    required
-                    placeholder="Pemain 3 (IGN)"
-                    class="w-full bg-transparent text-[13px] text-white outline-none placeholder:text-muted"
-                   maxlength="24"/>
-                </div>
-              </div>
-
-              <!-- Slot 4 -->
-              <div class="flex items-center gap-2.5 p-2 rounded-lg border" style="background-color: #0b121b; border-color: #202b3a;">
-                <div class="w-7 h-7 rounded-md flex items-center justify-center shrink-0 font-bold text-xs text-slate-400 bg-slate-800">
-                  #4
-                </div>
-                <div class="flex-1 min-w-0 pr-1">
-                  <input
-                    type="text"
-                    id="reg-roster-4"
-                    required
-                    placeholder="Pemain 4 (IGN)"
-                    class="w-full bg-transparent text-[13px] text-white outline-none placeholder:text-muted"
-                   maxlength="24"/>
-                </div>
-              </div>
-
-              <!-- Slot 5 -->
-              <div class="flex items-center gap-2.5 p-2 rounded-lg border sm:col-span-2" style="background-color: #0b121b; border-color: #202b3a;">
-                <div class="w-7 h-7 rounded-md flex items-center justify-center shrink-0 font-bold text-xs text-slate-400 bg-slate-800">
-                  #5
-                </div>
-                <div class="flex-1 min-w-0 pr-1">
-                  <input
-                    type="text"
-                    id="reg-roster-5"
-                    required
-                    placeholder="Pemain 5 (IGN)"
-                    class="w-full bg-transparent text-[13px] text-white outline-none placeholder:text-muted"
-                   maxlength="24"/>
-                </div>
-              </div>
+              <?php endfor; ?>
             </div>
           </div>
 
@@ -1264,6 +1241,7 @@ $posterSrc      = htmlspecialchars(resolveMediaUrl($posterRelative, $basePath), 
           </div>
         </form>
       </div>
+      <?php endif; ?>
 
     </section>
     <?php endif; ?>

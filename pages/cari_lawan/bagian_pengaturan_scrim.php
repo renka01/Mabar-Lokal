@@ -48,7 +48,7 @@ $settingTime = trim($jadwalParts[1] ?? '') ?: '20:30 WIB';
         <input
           id="scrim-setting-date"
           type="text"
-          maxlength="10"
+          maxlength="30"
           value="<?= htmlspecialchars($settingDate) ?>"
           placeholder="Pilih tanggal tanding"
           class="scrim-modal-input"
@@ -62,7 +62,7 @@ $settingTime = trim($jadwalParts[1] ?? '') ?: '20:30 WIB';
         <input
           id="scrim-setting-time"
           type="text"
-          maxlength="10"
+          maxlength="20"
           value="<?= htmlspecialchars($settingTime) ?>"
           placeholder="Contoh: 20:30 WIB"
           class="scrim-modal-input"
