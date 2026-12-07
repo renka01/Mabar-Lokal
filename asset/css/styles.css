@@ -3261,6 +3261,73 @@ input.no-spinners {
   font-weight: 700 !important;
 }
 
+.trn-nav-tab:focus:not(:focus-visible) {
+  outline: none;
+}
+
+.trn-nav-tab:focus-visible {
+  outline: 2px solid #ef233c;
+  outline-offset: 2px;
+}
+
+.trn-pendaftar-tab {
+  gap: 8px;
+  padding-right: 10px;
+  padding-left: 10px;
+}
+
+.trn-pending-count-badge {
+  display: inline-flex;
+  min-width: 20px;
+  height: 20px;
+  align-items: center;
+  justify-content: center;
+  padding: 0 6px;
+  border: 1px solid rgba(245, 158, 11, 0.4);
+  border-radius: 9999px;
+  background: rgba(245, 158, 11, 0.16);
+  color: #fbbf24;
+  line-height: 1;
+  flex-shrink: 0;
+}
+
+.trn-host-pending-pill {
+  display: inline-flex;
+  max-width: 100%;
+  min-height: 34px;
+  align-items: center;
+  justify-content: center;
+  padding: 6px 12px;
+  border: 1px solid rgba(245, 158, 11, 0.4);
+  border-radius: 9999px;
+  background: rgba(245, 158, 11, 0.12);
+  color: #fbbf24;
+  line-height: 1.3;
+  text-align: center;
+}
+
+@media (max-width: 639px) {
+  #view-tab-pendaftar .trn-pending-section-header {
+    align-items: flex-start;
+    flex-wrap: wrap;
+    gap: 12px;
+  }
+
+  #view-tab-pendaftar .trn-pending-section-header > div {
+    flex: 1 1 100%;
+    min-width: 0;
+  }
+
+  #view-tab-pendaftar .trn-host-pending-pill {
+    margin-left: auto;
+  }
+
+  #tournament-detail-page .trn-nav-tab {
+    min-height: 44px;
+    padding: 10px 8px;
+  }
+}
+
 /* Challonge Bracket Tree System */
 .challonge-container {
   background-color: #08101a;

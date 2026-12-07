@@ -282,12 +282,12 @@ $posterSrc      = htmlspecialchars(resolveMediaUrl($posterRelative, $basePath), 
         <button
           type="button"
           id="tab-btn-pendaftar"
-          class="trn-nav-tab border-b-[3px] border-transparent text-muted py-2 px-1 hover:text-white hover:border-muted transition-colors relative top-[1px] whitespace-nowrap cursor-pointer flex items-center gap-2"
+          class="trn-nav-tab trn-pendaftar-tab border-b-[3px] border-transparent text-muted py-2 px-1 hover:text-white hover:border-muted transition-colors relative top-[1px] whitespace-nowrap cursor-pointer flex items-center gap-2"
           onclick="switchDetailTab('pendaftar')"
         >
           <i class="ph-bold ph-shield-check text-base"></i>
           <span>Kelola Pendaftar</span>
-          <span id="badge-pending-count" class="px-1.5 py-0.2 rounded-full text-[10px] font-bold bg-amber-500/20 text-amber-400 border border-amber-500/30"><?= count($pendingTeams) ?></span>
+          <span id="badge-pending-count" class="trn-pending-count-badge px-1.5 py-0.2 rounded-full text-[10px] font-bold bg-amber-500/20 text-amber-400 border border-amber-500/30"><?= count($pendingTeams) ?></span>
         </button>
 
         <button
@@ -709,7 +709,7 @@ $posterSrc      = htmlspecialchars(resolveMediaUrl($posterRelative, $basePath), 
     <?php if ($isHost): ?>
     <section id="view-tab-pendaftar" class="trn-tab-content hidden flex flex-col gap-4">
       <div class="p-6 rounded-lg border border-border bg-card flex flex-col gap-4">
-        <div class="flex items-center justify-between">
+        <div class="trn-pending-section-header flex items-center justify-between">
           <div>
             <h3 class="text-[17px] font-bold text-white flex items-center gap-2">
               <i class="ph-bold ph-shield-check text-amber-400"></i>
@@ -719,7 +719,7 @@ $posterSrc      = htmlspecialchars(resolveMediaUrl($posterRelative, $basePath), 
               Konfirmasi tim baru yang mendaftar pada turnamen <strong><?= htmlspecialchars($turnamen['judul'], ENT_QUOTES, 'UTF-8') ?></strong> sebelum dimasukkan ke bagan pertandingan.
             </p>
           </div>
-          <span id="host-pending-pill" class="px-3 py-1 rounded-full text-xs font-bold bg-amber-500/15 text-amber-400 border border-amber-500/30">
+          <span id="host-pending-pill" class="trn-host-pending-pill px-3 py-1 rounded-full text-xs font-bold bg-amber-500/15 text-amber-400 border border-amber-500/30">
             <?= count($pendingTeams) ?> Tim Menunggu Review
           </span>
         </div>
