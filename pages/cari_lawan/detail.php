@@ -145,7 +145,7 @@ $iconBackground = $isOlahraga ? '#0c1a17' : '#260f14';
             <span id="detail-scrim-format-display" class="text-3xl sm:text-[34px] font-extrabold leading-none text-white"><?= htmlspecialchars($scrim['format_short'], ENT_QUOTES, 'UTF-8') ?></span>
             <span class="text-[11px] font-bold tracking-wider uppercase text-muted">FORMAT</span>
           </div>
-          <span class="text-[11px] text-muted mb-2">Kapten: <strong class="text-white"><?= htmlspecialchars($scrim['kapten'], ENT_QUOTES, 'UTF-8') ?></strong></span>
+          <span class="text-[11px] text-muted mb-2">Penyelenggara: <strong class="text-white"><?= htmlspecialchars($scrim['kapten'], ENT_QUOTES, 'UTF-8') ?></strong></span>
 
           <?php
             $btnOutlineTheme = $isOlahraga
