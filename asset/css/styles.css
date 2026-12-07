@@ -2972,6 +2972,38 @@ input.no-spinners {
     text-align: left;
     line-height: 1.35;
   }
+
+  #view-tab-bracket .bracket-controls {
+    display: grid;
+    grid-template-columns: minmax(0, 1.25fr) repeat(2, minmax(0, 1fr));
+    gap: 8px;
+    width: 100%;
+  }
+
+  #view-tab-bracket .bracket-capacity-filter {
+    grid-column: 1 / -1;
+    display: grid;
+    grid-template-columns: auto minmax(0, 1fr);
+    gap: 8px;
+  }
+
+  #view-tab-bracket .bracket-capacity-filter select {
+    width: 100%;
+    min-width: 0;
+  }
+
+  #view-tab-bracket .bracket-control-button {
+    width: 100%;
+    justify-content: center;
+    padding-right: 8px;
+    padding-left: 8px;
+  }
+}
+
+@media (max-width: 420px) {
+  #view-tab-bracket .bracket-controls {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
 }
 
 @media (min-width: 1024px) and (max-width: 1399px) {

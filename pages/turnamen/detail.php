@@ -370,8 +370,8 @@ $posterSrc      = htmlspecialchars(resolveMediaUrl($posterRelative, $basePath), 
           </div>
         </div>
 
-        <div class="flex items-center gap-3 flex-wrap">
-          <div class="flex items-center gap-2">
+        <div class="bracket-controls flex items-center gap-3 flex-wrap">
+          <div class="bracket-capacity-filter flex items-center gap-2">
             <span class="text-xs text-muted font-medium">Kapasitas:</span>
             <select
               id="bracket-team-count-select"
@@ -389,7 +389,7 @@ $posterSrc      = htmlspecialchars(resolveMediaUrl($posterRelative, $basePath), 
           <button
             type="button"
             onclick="shuffleBracketTeams()"
-            class="h-9 px-3.5 rounded-md border border-border bg-card-alt text-muted hover:text-white text-xs font-semibold transition-all inline-flex items-center gap-1.5 cursor-pointer"
+            class="bracket-control-button h-9 px-3.5 rounded-md border border-border bg-card-alt text-muted hover:text-white text-xs font-semibold transition-all inline-flex items-center gap-1.5 cursor-pointer"
             title="Acak posisi tim dalam bagan"
           >
             <i class="ph-bold ph-shuffle"></i>
@@ -399,7 +399,7 @@ $posterSrc      = htmlspecialchars(resolveMediaUrl($posterRelative, $basePath), 
           <button
             type="button"
             onclick="resetBracketScores()"
-            class="h-9 px-3.5 rounded-md border border-border bg-card-alt text-muted hover:text-white text-xs font-semibold transition-all inline-flex items-center gap-1.5 cursor-pointer"
+            class="bracket-control-button h-9 px-3.5 rounded-md border border-border bg-card-alt text-muted hover:text-white text-xs font-semibold transition-all inline-flex items-center gap-1.5 cursor-pointer"
             title="Reset seluruh skor pertandingan"
           >
             <i class="ph-bold ph-arrows-counter-clockwise"></i>
