@@ -185,8 +185,9 @@ $themeGlow  = $isOlahraga ? 'rgba(25, 214, 107, 0.15)' : 'rgba(239, 35, 60, 0.15
               <button
                 type="button"
                 onclick="batalTantanganHost()"
-                class="text-[11px] text-muted hover:text-red transition-colors cursor-pointer"
+                class="scrim-cancel-action cursor-pointer"
               >
+                <i class="ph-bold ph-trash" aria-hidden="true"></i>
                 Batalkan Tantangan
               </button>
             </div>

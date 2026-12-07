@@ -2269,6 +2269,34 @@ input.no-spinners {
   color: #aab6c5;
 }
 
+.scrim-cancel-action {
+  display: inline-flex;
+  min-height: 36px;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  padding: 6px 10px;
+  border: 1px solid rgba(239, 35, 60, 0.35);
+  border-radius: 6px;
+  background: rgba(239, 35, 60, 0.08);
+  color: #ff6472;
+  font-size: 12px;
+  font-weight: 600;
+  line-height: 1.3;
+  transition: color 0.15s ease, background-color 0.15s ease, border-color 0.15s ease;
+}
+
+.scrim-cancel-action:hover {
+  border-color: #ef233c;
+  background: #ef233c;
+  color: #ffffff;
+}
+
+.scrim-cancel-action:focus-visible {
+  outline: 2px solid #ef233c;
+  outline-offset: 2px;
+}
+
 .scrim-player-row-item {
   display: flex;
   align-items: center;
