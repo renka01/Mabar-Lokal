@@ -114,7 +114,7 @@ foreach ($daftarScrim as $s) {
 
     <div class="relative flex flex-col justify-between sm:flex-row gap-6 w-full">
       <!-- Game Icon Box -->
-      <div class="grid h-24 w-24 shrink-0 place-items-center rounded-lg border <?= $featuredIsOlahraga ? 'border-[#19d66b]' : 'border-red' ?> bg-bg text-[48px] <?= $featuredIsOlahraga ? 'text-[#19d66b]' : 'text-red' ?> p-3 transition-colors">
+      <div class="grid h-24 w-24 shrink-0 place-items-center rounded-lg border <?= $featuredIsOlahraga ? 'border-[#19d66b] bg-[#0c1a17] text-[#19d66b]' : 'border-red bg-[#260f14] text-red' ?> text-[48px] p-3 transition-colors">
         <img src="<?= $basePath . htmlspecialchars($featuredScrim['game_icon']) ?>" alt="<?= htmlspecialchars($featuredScrim['game']) ?>" style="max-width: 100%; max-height: 100%; object-fit: contain;" />
       </div>
 

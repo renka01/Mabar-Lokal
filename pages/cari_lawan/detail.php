@@ -60,6 +60,8 @@ $challengerReady    = !empty($scrim['challenger_ready']);
 $isOlahraga = $scrim['kategori'] === 'olahraga';
 $themeColor = $isOlahraga ? '#19d66b' : '#ef233c';
 $themeGlow  = $isOlahraga ? 'rgba(25, 214, 107, 0.15)' : 'rgba(239, 35, 60, 0.15)';
+$themeBorder = $isOlahraga ? 'rgba(25, 214, 107, 0.3)' : 'rgba(239, 35, 60, 0.3)';
+$iconBackground = $isOlahraga ? '#0c1a17' : '#260f14';
 ?>
 
 <!-- App Body (Match Room: Content + Chat Sidebar) -->
@@ -91,14 +93,14 @@ $themeGlow  = $isOlahraga ? 'rgba(25, 214, 107, 0.15)' : 'rgba(239, 35, 60, 0.15
         <!-- Left: Logo Game + Info Tim -->
         <div class="flex items-center gap-5 min-w-0 flex-1">
           <div class="shrink-0 rounded-xl border p-2 flex items-center justify-center shadow-lg"
-               style="width: 84px; height: 84px; min-width: 84px; min-height: 84px; max-width: 84px; max-height: 84px; background-color: #080f18; border-color: <?= $themeColor ?>; overflow: hidden;">
+               style="width: 84px; height: 84px; min-width: 84px; min-height: 84px; max-width: 84px; max-height: 84px; background-color: <?= $iconBackground ?>; border-color: <?= $themeColor ?>; overflow: hidden;">
             <img src="<?= $basePath . htmlspecialchars($scrim['game_icon'], ENT_QUOTES, 'UTF-8') ?>" alt="<?= htmlspecialchars($scrim['game'], ENT_QUOTES, 'UTF-8') ?>"
                  style="width: 100%; height: 100%; max-width: 100%; max-height: 100%; object-fit: contain; display: block;" />
           </div>
 
           <div class="min-w-0 flex-1">
             <div class="flex items-center gap-2 mb-1.5 flex-wrap">
-              <span class="rounded px-2 py-0.5 text-[9px] font-extrabold tracking-widest uppercase shadow-sm" style="background-color: <?= $themeColor ?>; color: #ffffff;">
+              <span class="rounded px-2 py-0.5 text-[9px] font-extrabold tracking-widest uppercase shadow-sm" style="background-color: <?= $themeGlow ?>; color: <?= $themeColor ?>; border: 1px solid <?= $themeBorder ?>;">
                 <?= htmlspecialchars(strtoupper($scrim['kategori']), ENT_QUOTES, 'UTF-8') ?>
               </span>
               <span class="text-[12px] font-semibold text-muted tracking-wide">
