@@ -169,8 +169,9 @@ $iconBackground = $isOlahraga ? '#0c1a17' : '#260f14';
               <button
                 type="button"
                 onclick="batalTantanganHost()"
-                class="text-[11px] text-muted hover:text-red transition-colors cursor-pointer"
+                class="scrim-cancel-action cursor-pointer"
               >
+                <i class="ph-bold ph-trash" aria-hidden="true"></i>
                 Batalkan Tantangan
               </button>
             </div>
