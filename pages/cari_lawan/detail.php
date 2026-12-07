@@ -170,9 +170,10 @@ $iconBackground = $isOlahraga ? '#0c1a17' : '#260f14';
                 type="button"
                 onclick="batalTantanganHost()"
                 class="scrim-cancel-action cursor-pointer"
+                aria-label="Batalkan Tantangan"
+                title="Batalkan Tantangan"
               >
                 <i class="ph-bold ph-trash" aria-hidden="true"></i>
-                Batalkan Tantangan
               </button>
             </div>
             <?php else: ?>
@@ -189,9 +190,10 @@ $iconBackground = $isOlahraga ? '#0c1a17' : '#260f14';
                 type="button"
                 onclick="batalTantanganHost()"
                 class="scrim-cancel-action cursor-pointer"
+                aria-label="Batalkan Tantangan"
+                title="Batalkan Tantangan"
               >
                 <i class="ph-bold ph-trash" aria-hidden="true"></i>
-                Batalkan Tantangan
               </button>
             </div>
             <?php endif; ?>
