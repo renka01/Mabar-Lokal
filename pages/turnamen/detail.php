@@ -370,7 +370,7 @@ $posterSrc      = htmlspecialchars(resolveMediaUrl($posterRelative, $basePath), 
           </div>
         </div>
 
-        <div class="bracket-controls flex items-center gap-3 flex-wrap">
+        <div class="bracket-controls <?= $isHost ? 'bracket-controls-host' : '' ?> flex items-center gap-3 flex-wrap">
           <div class="bracket-capacity-filter flex items-center gap-2">
             <span class="text-xs text-muted font-medium">Kapasitas:</span>
             <select
