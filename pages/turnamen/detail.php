@@ -780,12 +780,12 @@ $posterSrc      = htmlspecialchars(resolveMediaUrl($posterRelative, $basePath), 
         
         <!-- SECTION 1: INFORMASI UTAMA TURNAMEN -->
         <div class="rounded-xl border p-5 flex flex-col gap-4 shadow-md bg-card border-border">
-          <div class="flex items-center justify-between border-b border-border/50 pb-3">
+          <div class="trn-settings-section-header flex items-center justify-between border-b border-border/50 pb-3">
             <div class="flex items-center gap-2">
               <i class="ph-bold ph-note-pencil text-base text-red"></i>
               <h3 class="text-[13px] font-bold text-white uppercase tracking-wider">Edit Informasi Turnamen</h3>
             </div>
-            <span class="text-[11px] font-semibold px-2.5 py-0.5 rounded bg-red/10 border border-red/30 text-red">
+            <span class="trn-organizer-settings-badge text-[11px] font-semibold px-2.5 py-0.5 rounded bg-red/10 border border-red/30 text-red">
               Pengaturan Penyelenggara
             </span>
           </div>
