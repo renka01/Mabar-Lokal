@@ -109,7 +109,11 @@ foreach ($daftarScrim as $s) {
   >
     <!-- Background Watermark/Logo -->
     <div class="pointer-events-none absolute right-0 top-1/2 -translate-y-1/2 select-none opacity-20 transform scale-150 mr-10">
-      <i class="ph-fill ph-sword text-[240px] text-red-dark"></i>
+      <?php if ($featuredIsOlahraga): ?>
+        <img src="<?= $basePath . htmlspecialchars($featuredScrim['game_icon'], ENT_QUOTES, 'UTF-8') ?>" alt="" aria-hidden="true" class="h-40 w-40 object-contain" />
+      <?php else: ?>
+        <i class="ph-fill ph-sword text-[240px] text-red-dark"></i>
+      <?php endif; ?>
     </div>
 
     <div class="relative flex flex-col justify-between sm:flex-row gap-6 w-full">
