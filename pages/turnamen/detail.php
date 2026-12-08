@@ -266,11 +266,11 @@ $posterSrc      = htmlspecialchars(resolveMediaUrl($posterRelative, $basePath), 
     </article>
 
     <!-- Navigation Tabs Otomatis Sesuai Peran Pengguna -->
-    <div class="flex gap-6 border-b border-border text-[13px] font-medium text-muted overflow-x-auto hide-scrollbar">
+    <div class="relative z-10 flex shrink-0 gap-6 border-b border-border text-[13px] font-medium text-muted overflow-x-auto hide-scrollbar">
       <button
         type="button"
         id="tab-btn-bracket"
-        class="trn-nav-tab active border-b-[3px] border-red text-white py-2 px-1 relative top-[1px] font-semibold whitespace-nowrap cursor-pointer flex items-center gap-2"
+        class="trn-nav-tab active border-b-[3px] border-red text-white py-2 px-1 font-semibold whitespace-nowrap cursor-pointer flex items-center gap-2"
         onclick="switchDetailTab('bracket')"
       >
         <i class="ph-bold ph-tree-structure text-base"></i>
@@ -282,7 +282,7 @@ $posterSrc      = htmlspecialchars(resolveMediaUrl($posterRelative, $basePath), 
         <button
           type="button"
           id="tab-btn-pendaftar"
-          class="trn-nav-tab trn-pendaftar-tab border-b-[3px] border-transparent text-muted py-2 px-1 hover:text-white hover:border-muted transition-colors relative top-[1px] whitespace-nowrap cursor-pointer flex items-center gap-2"
+          class="trn-nav-tab trn-pendaftar-tab border-b-[3px] border-transparent text-muted py-2 px-1 hover:text-white hover:border-muted transition-colors whitespace-nowrap cursor-pointer flex items-center gap-2"
           onclick="switchDetailTab('pendaftar')"
         >
           <i class="ph-bold ph-shield-check text-base"></i>
@@ -293,7 +293,7 @@ $posterSrc      = htmlspecialchars(resolveMediaUrl($posterRelative, $basePath), 
         <button
           type="button"
           id="tab-btn-teams"
-          class="trn-nav-tab border-b-[3px] border-transparent text-muted py-2 px-1 hover:text-white hover:border-muted transition-colors relative top-[1px] whitespace-nowrap cursor-pointer flex items-center gap-2"
+          class="trn-nav-tab border-b-[3px] border-transparent text-muted py-2 px-1 hover:text-white hover:border-muted transition-colors whitespace-nowrap cursor-pointer flex items-center gap-2"
           onclick="switchDetailTab('teams')"
         >
           <i class="ph-bold ph-users text-base"></i>
@@ -303,7 +303,7 @@ $posterSrc      = htmlspecialchars(resolveMediaUrl($posterRelative, $basePath), 
         <button
           type="button"
           id="tab-btn-pengaturan"
-          class="trn-nav-tab border-b-[3px] border-transparent text-muted py-2 px-1 hover:text-white hover:border-muted transition-colors relative top-[1px] whitespace-nowrap cursor-pointer flex items-center gap-2"
+          class="trn-nav-tab border-b-[3px] border-transparent text-muted py-2 px-1 hover:text-white hover:border-muted transition-colors whitespace-nowrap cursor-pointer flex items-center gap-2"
           onclick="switchDetailTab('pengaturan')"
         >
           <i class="ph-bold ph-note-pencil text-base text-red"></i>
@@ -315,7 +315,7 @@ $posterSrc      = htmlspecialchars(resolveMediaUrl($posterRelative, $basePath), 
         <button
           type="button"
           id="tab-btn-info"
-          class="trn-nav-tab border-b-[3px] border-transparent text-muted py-2 px-1 hover:text-white hover:border-muted transition-colors relative top-[1px] whitespace-nowrap cursor-pointer flex items-center gap-2"
+          class="trn-nav-tab border-b-[3px] border-transparent text-muted py-2 px-1 hover:text-white hover:border-muted transition-colors whitespace-nowrap cursor-pointer flex items-center gap-2"
           onclick="switchDetailTab('info')"
         >
           <i class="ph-bold ph-info text-base"></i>
@@ -325,7 +325,7 @@ $posterSrc      = htmlspecialchars(resolveMediaUrl($posterRelative, $basePath), 
         <button
           type="button"
           id="tab-btn-teams"
-          class="trn-nav-tab border-b-[3px] border-transparent text-muted py-2 px-1 hover:text-white hover:border-muted transition-colors relative top-[1px] whitespace-nowrap cursor-pointer flex items-center gap-2"
+          class="trn-nav-tab border-b-[3px] border-transparent text-muted py-2 px-1 hover:text-white hover:border-muted transition-colors whitespace-nowrap cursor-pointer flex items-center gap-2"
           onclick="switchDetailTab('teams')"
         >
           <i class="ph-bold ph-users text-base"></i>
@@ -335,7 +335,7 @@ $posterSrc      = htmlspecialchars(resolveMediaUrl($posterRelative, $basePath), 
         <button
           type="button"
           id="tab-btn-daftar"
-          class="trn-nav-tab border-b-[3px] border-transparent text-muted py-2 px-1 hover:text-white hover:border-muted transition-colors relative top-[1px] whitespace-nowrap cursor-pointer flex items-center gap-2"
+          class="trn-nav-tab border-b-[3px] border-transparent text-muted py-2 px-1 hover:text-white hover:border-muted transition-colors whitespace-nowrap cursor-pointer flex items-center gap-2"
           onclick="switchDetailTab('daftar')"
         >
           <?php if ($isMember): ?>
