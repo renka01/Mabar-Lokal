@@ -75,7 +75,7 @@
           </div>
 
           <!-- Checkbox Filter Slot Tersedia (Custom Styled Dark Checkbox) -->
-          <div class="mt-5 pt-3 border-t border-border/60" style="color: #232d39; padding: 5px;">
+          <div class="mt-5 pt-3 " style="color: #232d39; padding: 5px;">
             <label class="custom-checkbox-label">
               <input
                 type="checkbox"
@@ -91,7 +91,7 @@
           <!-- CTA -->
           <button
             id="find-session"
-            class="mt-4 flex w-full items-center justify-center gap-2 rounded-md border border-red bg-transparent py-3 text-[13px] font-semibold text-red transition-all active:scale-[0.98] hover-fill-esports cursor-pointer"
+            class="mt-3 flex w-full items-center justify-center gap-2 rounded-md border border-red bg-transparent py-3 text-[13px] font-semibold text-red transition-all active:scale-[0.98] hover-fill-esports cursor-pointer"
           >
             <!-- <i class="ph ph-plus text-lg font-bold"></i> -->
             Cari Sesi
@@ -202,7 +202,7 @@
           </div>
 
           <button
-            class="mt-2 flex w-full items-center justify-center gap-2 rounded-md border border-red bg-transparent py-3 text-[13px] font-semibold text-red transition-all hover-fill-esports cursor-pointer"
+            class="mt-5 flex w-full items-center justify-center gap-2 rounded-md border border-red bg-transparent py-3 text-[13px] font-semibold text-red transition-all hover-fill-esports cursor-pointer"
           >
             <i class="ph ph-plus text-lg font-bold"></i> Buat Sesi
           </button>

@@ -71,7 +71,7 @@
     </div>
 
     <!-- Checkbox Filter Minggu Ini (Custom Styled Dark Checkbox) -->
-    <div class="mt-5 pt-3 border-t border-border/60" style="color: #232d39; padding: 5px;">
+    <div class="mt-4 pt-3" style="color: #232d39; padding: 5px;">
       <label class="custom-checkbox-label">
         <input
           type="checkbox"
@@ -191,7 +191,7 @@
     <button
       type="button"
       id="btn-post-open-scrim"
-      class="mt-2 flex w-full items-center justify-center gap-2 rounded-md border border-red bg-transparent py-3 text-[13px] font-semibold text-red transition-all hover-fill-esports cursor-pointer active:scale-95"
+      class="mt-5 flex w-full items-center justify-center gap-2 rounded-md border border-red bg-transparent py-3 text-[13px] font-semibold text-red transition-all hover-fill-esports cursor-pointer active:scale-95"
     >
       <i class="ph ph-plus text-lg font-bold"></i>
       <span>Buka Tantangan</span>
