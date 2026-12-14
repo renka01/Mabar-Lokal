@@ -202,6 +202,7 @@
           </div>
 
           <button
+            id="btn-buat-sesi"
             class="mt-5 flex w-full items-center justify-center gap-2 rounded-md border border-red bg-transparent py-3 text-[13px] font-semibold text-red transition-all hover-fill-esports cursor-pointer"
           >
             <i class="ph ph-plus text-lg font-bold"></i> Buat Sesi

@@ -197,7 +197,7 @@ document.addEventListener("DOMContentLoaded", () => {
   buatSesiCards.forEach((card) => {
     const header = card.querySelector("h2");
     if (header && header.textContent.trim().toUpperCase() === "BUAT SESI") {
-      const btn = card.querySelector("button.mt-2");
+      const btn = card.querySelector("#btn-buat-sesi");
       if (btn) {
         btn.addEventListener("click", async (e) => {
           e.preventDefault();
@@ -401,7 +401,7 @@ document.addEventListener("DOMContentLoaded", () => {
 
   // Pastikan state sidebar & form selalu bersih dan aktif saat rollback / back dari browser (bfcache)
   window.addEventListener("pageshow", () => {
-    const createBtn = document.querySelector("#sidebar-buat-sesi button.mt-2");
+    const createBtn = document.getElementById("btn-buat-sesi");
     if (createBtn) {
       createBtn.innerHTML = `<i class="ph ph-plus text-lg font-bold"></i> Buat Sesi`;
       createBtn.style.pointerEvents = "";
