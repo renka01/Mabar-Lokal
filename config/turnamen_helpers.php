@@ -117,12 +117,6 @@ if (!function_exists('turnamenFormatRow')) {
         $rosterSize   = turnamenRosterSize($game, $category);
         $unitLabel    = ($rosterSize === 2 || str_contains(strtolower($game), 'bulu') || str_contains(strtolower($game), 'badminton')) ? 'Pasang' : 'Tim';
 
-        $timText = $statusType === 'done'
-            ? "{$maxTeams} {$unitLabel} Peserta"
-            : "{$regCount} / {$maxTeams} {$unitLabel}";
-
-        $canRegister = ($statusType === 'upcoming' && !$isExpired && $regCount < $maxTeams);
-
         $distribusi = [];
         if (!empty($row['prize_distribution_json'])) {
             $decoded = json_decode((string) $row['prize_distribution_json'], true);
@@ -143,8 +137,18 @@ if (!function_exists('turnamenFormatRow')) {
             $decodedB = json_decode((string) $row['bracket_json'], true);
             if (is_array($decodedB)) {
                 $bracket = turnamenSanitizeBracket($decodedB, (string) ($row['format_label'] ?: 'Single Elimination (BO3)'));
+                $bracketCap = (int) ($bracket['teamCount'] ?? 0);
+                if (in_array($bracketCap, [4, 8, 16], true) && $bracketCap >= $regCount) {
+                    $maxTeams = $bracketCap;
+                }
             }
         }
+
+        $timText = $statusType === 'done'
+            ? "{$maxTeams} {$unitLabel} Peserta"
+            : "{$regCount} / {$maxTeams} {$unitLabel}";
+
+        $canRegister = ($statusType === 'upcoming' && !$isExpired && $regCount < $maxTeams);
 
         $gameIcon = !empty($row['game_icon']) ? (string) $row['game_icon'] : mabarGameIcon($game, $category);
 
