@@ -1,33 +1,37 @@
 <?php
 require_once __DIR__ . '/../../config/session.php';
-require_once __DIR__ . '/../../config/mabar_helpers.php';
+
+use MabarLokal\Core\Database;
+use MabarLokal\Core\ServiceException;
+use MabarLokal\Notification\DatabaseNotificationDispatcher;
+use MabarLokal\Notification\NotificationRepository;
+use MabarLokal\Session\ApprovalJoinPolicy;
+use MabarLokal\Session\DirectJoinPolicy;
+use MabarLokal\Session\SessionRepository;
+use MabarLokal\Session\SessionService;
 
 requirePostMethod();
 $user  = requireAuth();
 $input = getJsonInput();
 
 $sessionKey = trim((string) ($input['session_id'] ?? $input['slug'] ?? ''));
-if ($sessionKey === '') {
-    jsonError('ID sesi tidak valid.', 422);
-}
 
 try {
-    $pdo     = getDB();
-    $session = mabarFindSession($pdo, $sessionKey);
-    if (!$session) {
-        jsonError('Sesi tidak ditemukan.', 404);
-    }
+    $db      = new Database();
+    $service = new SessionService(
+        new SessionRepository($db),
+        new DatabaseNotificationDispatcher(new NotificationRepository($db)),
+        new ApprovalJoinPolicy(),
+        new DirectJoinPolicy()
+    );
 
-    if ((int) $session['host_user_id'] !== (int) $user['id']) {
-        jsonError('Hanya Host sesi yang dapat menghapus atau membatalkan sesi.', 403);
-    }
-
-    $delStmt = $pdo->prepare('DELETE FROM mabar_sessions WHERE id = ?');
-    $delStmt->execute([(int) $session['id']]);
+    $service->deleteSession((int) $user['id'], $sessionKey);
 
     jsonSuccess('Sesi mabar berhasil dihapus.', [
         'redirect' => '../../index.php',
     ]);
+} catch (ServiceException $e) {
+    jsonError($e->getMessage(), $e->getStatusCode());
 } catch (PDOException $e) {
     jsonError('Gagal menghapus sesi dari database.', 500);
 }
