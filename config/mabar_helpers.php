@@ -366,11 +366,20 @@ if (!function_exists('mabarCreateNotification')) {
         ?string $href = null
     ): void {
         try {
-            $stmt = $pdo->prepare('
-                INSERT INTO notifications (user_id, category, title, message, action_label, href, is_read)
-                VALUES (?, ?, ?, ?, ?, ?, FALSE)
-            ');
-            $stmt->execute([$userId, $category, $title, $message, $actionLabel, $href]);
+            require_once __DIR__ . '/../src/autoload.php';
+            $db         = new \MabarLokal\Core\Database($pdo);
+            $repository = new \MabarLokal\Notification\NotificationRepository($db);
+            $dispatcher = new \MabarLokal\Notification\DatabaseNotificationDispatcher($repository);
+            $service    = new \MabarLokal\Notification\NotificationService($repository, $dispatcher);
+
+            $service->send(new \MabarLokal\Notification\ActivityNotification(
+                $userId,
+                $category,
+                $title,
+                $message,
+                (string) ($actionLabel ?? ''),
+                (string) ($href ?? '')
+            ));
         } catch (Throwable $e) {
         }
     }
