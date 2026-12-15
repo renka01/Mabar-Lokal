@@ -3542,7 +3542,7 @@ input.no-spinners {
   color: #94a3b8;
   border-bottom: 1px solid #182434;
   transition: all 0.15s ease;
-  cursor: pointer;
+  cursor: default;
 }
 
 .challonge-team-row:last-child {
@@ -3584,6 +3584,37 @@ input.no-spinners {
   font-size: 11px;
   font-weight: 800;
   color: #707e94;
+}
+
+.challonge-score-controls {
+  display: inline-flex;
+  align-items: center;
+  gap: 3px;
+}
+
+.challonge-score-button {
+  display: inline-flex;
+  width: 18px;
+  height: 20px;
+  align-items: center;
+  justify-content: center;
+  border: 1px solid #253142;
+  border-radius: 4px;
+  background: #111b28;
+  color: #cbd5e1;
+  font-size: 12px;
+  line-height: 1;
+  cursor: pointer;
+}
+
+.challonge-score-button:hover:not(:disabled) {
+  border-color: #ef233c;
+  color: #fff;
+}
+
+.challonge-score-button:disabled {
+  cursor: default;
+  opacity: 0.4;
 }
 
 .challonge-team-row.winner .challonge-team-score {

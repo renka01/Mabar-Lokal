@@ -67,7 +67,6 @@ if (!function_exists('storageUploadImage')) {
             $response = curl_exec($ch);
             $httpCode = (int) curl_getinfo($ch, CURLINFO_HTTP_CODE);
             $curlErr  = curl_error($ch);
-            curl_close($ch);
 
             if ($curlErr !== '' || $httpCode < 200 || $httpCode >= 300) {
                 return ['ok' => false, 'error' => 'Gagal mengunggah gambar ke Supabase Storage.'];
@@ -132,7 +131,6 @@ if (!function_exists('storageDeleteMedia')) {
                         CURLOPT_HTTPHEADER     => storageSupabaseAuthHeaders($cfg['key']),
                     ]);
                     curl_exec($ch);
-                    curl_close($ch);
                 }
             }
         }

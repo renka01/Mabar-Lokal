@@ -91,6 +91,7 @@ $posterSrc      = htmlspecialchars(resolveMediaUrl($posterRelative, $basePath), 
       'isMember'  => $isMember,
       'teamNames' => array_values(array_map(fn($t) => $t['nama'], $verifiedTeams)),
       'bracket'   => $turnamen['bracket'],
+      'formatLabel' => $turnamen['format'] ?? 'Best of 3 (BO3)',
   ], JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES) ?>;
 </script>
 
@@ -459,22 +460,20 @@ $posterSrc      = htmlspecialchars(resolveMediaUrl($posterRelative, $basePath), 
             <?= htmlspecialchars($turnamen['deskripsi'] ?? 'Turnamen resmi komunitas Mabar Lokal dengan bagan eliminasi single elimination standard.') ?>
           </p>
           <ul class="text-[12px] text-muted flex flex-col gap-2.5 mt-2 pt-3 border-t border-border/50">
+           
             <li class="flex items-center gap-2">
               <i class="ph-bold ph-check text-emerald-400"></i>
-              <span>Sistem Single Elimination (Gugur Tunggal Langsung)</span>
+              <span>Best of 1 (BO1)</span>
             </li>
             <li class="flex items-center gap-2">
               <i class="ph-bold ph-check text-emerald-400"></i>
-              <span>Babak Eliminasi: Best of 3 (BO3)</span>
+              <span>Best of 3 (BO3)</span>
             </li>
             <li class="flex items-center gap-2">
               <i class="ph-bold ph-check text-emerald-400"></i>
-              <span>Grand Final: Best of 5 (BO5) Penentuan Juara</span>
+              <span>Best of 5 (BO5)</span>
             </li>
-            <li class="flex items-center gap-2">
-              <i class="ph-bold ph-check text-emerald-400"></i>
-              <span>Map Pick & Ban standard kompetitif resmi</span>
-            </li>
+
           </ul>
         </div>
 
@@ -976,10 +975,16 @@ $posterSrc      = htmlspecialchars(resolveMediaUrl($posterRelative, $basePath), 
                 id="edit-trn-format"
                 class="h-11 w-full rounded-md border border-border bg-card-alt px-3 text-[13px] text-white outline-none cursor-pointer focus:border-red"
               >
-                <option value="Single Elimination (BO3)" selected>Single Elimination (BO3)</option>
-                <option value="Draft Pick BO3 (Final BO5)">Draft Pick BO3 (Final BO5)</option>
-                <option value="Grup & Gugur (2 x 15 Menit)">Grup & Gugur (2 x 15 Menit)</option>
-                <option value="Best of 1 (BO1) Fast Match">Best of 1 (BO1) Fast Match</option>
+                <?php
+                  $storedFormat = (string) ($turnamen['format'] ?? '');
+                  $storedFormatUpper = strtoupper($storedFormat);
+                  $selectedBestOf = str_contains($storedFormatUpper, 'BO1')
+                    ? 'BO1'
+                    : ((str_contains($storedFormatUpper, 'BO5') && !str_contains($storedFormatUpper, 'BO3')) ? 'BO5' : 'BO3');
+                ?>
+                <option value="Best of 1 (BO1)" <?= $selectedBestOf === 'BO1' ? 'selected' : '' ?>>Best of 1 (BO1)</option>
+                <option value="Best of 3 (BO3)" <?= $selectedBestOf === 'BO3' ? 'selected' : '' ?>>Best of 3 (BO3)</option>
+                <option value="Best of 5 (BO5)" <?= $selectedBestOf === 'BO5' ? 'selected' : '' ?>>Best of 5 (BO5)</option>
               </select>
             </div>
 
