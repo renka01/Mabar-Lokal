@@ -97,9 +97,9 @@
         <div id="forgot-demo-banner" class="forgot-demo-banner hidden">
           <i class="ph-fill ph-envelope-simple text-base"></i>
           <div>
-            <span class="forgot-demo-title">Mode Dev Lokal (.env Gmail belum diisi)</span>
+            <span class="forgot-demo-title">kode OTP</span>
             <p class="forgot-demo-desc">
-              Gunakan kode OTP: <strong id="forgot-demo-otp" class="forgot-demo-code">------</strong>
+              <strong id="forgot-demo-otp" class="forgot-demo-code">------</strong>
             </p>
           </div>
         </div>
