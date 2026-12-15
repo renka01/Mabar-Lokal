@@ -644,7 +644,7 @@ $posterSrc      = htmlspecialchars(resolveMediaUrl($posterRelative, $basePath), 
 
             <div class="flex items-center justify-between px-3.5 py-2.5 rounded-lg border transition-all cursor-pointer hover:border-amber-400/60 group"
                  style="background: rgba(245, 158, 11, 0.06); border: 1px solid rgba(245, 158, 11, 0.22);"
-                 onclick="window.bukaProfilPemainTurnamen && window.bukaProfilPemainTurnamen('<?= addslashes($team['kapten']) ?>', 'Kapten Tim', true, '<?= addslashes($team['nama']) ?>', '<?= addslashes($team['kota']) ?>', <?= $isUser ? 'true' : 'false' ?>, '<?= addslashes($team['captain_avatar'] ?? '') ?>', <?= (int) ($team['user_id'] ?? 0) ?>)"
+                 onclick="window.bukaProfilPemainTurnamen && window.bukaProfilPemainTurnamen('<?= addslashes($team['kapten']) ?>', 'Kapten Tim', true, '<?= addslashes($team['nama']) ?>', '<?= addslashes($team['kota']) ?>', <?= $isUser ? 'true' : 'false' ?>, '<?= addslashes($team['captain_avatar'] ?? '') ?>', <?= (int) ($team['user_id'] ?? 0) ?>, '<?= htmlspecialchars(addslashes($team['captain_banner'] ?? ''), ENT_QUOTES, 'UTF-8') ?>')"
                  title="Klik untuk melihat profil Kapten Tim">
               <div class="flex items-center gap-2.5 min-w-0">
                 <div class="w-7 h-7 rounded-full overflow-hidden flex items-center justify-center shrink-0 shadow-sm <?= $isUser ? 'lobby-self-avatar' : '' ?>" style="background: rgba(245, 158, 11, 0.2); color: #fbbf24;">
@@ -685,7 +685,7 @@ $posterSrc      = htmlspecialchars(resolveMediaUrl($posterRelative, $basePath), 
                 type="button"
                 class="flex items-center gap-2 px-2 py-2 rounded-lg border text-left transition-all hover:border-red hover:bg-[#141f2d] cursor-pointer group shadow-sm"
                 style="background-color: #0b121b; border-color: #202b3a;"
-                onclick="window.bukaProfilPemainTurnamen && window.bukaProfilPemainTurnamen('<?= addslashes($player) ?>', '<?= $isCaptain ? 'Kapten / Utama' : 'Roster Utama' ?>', <?= $isCaptain ? 'true' : 'false' ?>, '<?= addslashes($team['nama']) ?>', '<?= addslashes($team['kota']) ?>', <?= ($isUser && $isCaptain) ? 'true' : 'false' ?>, '<?= $isCaptain ? addslashes($team['captain_avatar'] ?? '') : '' ?>', <?= $isCaptain ? (int) ($team['user_id'] ?? 0) : 0 ?>)"
+                onclick="window.bukaProfilPemainTurnamen && window.bukaProfilPemainTurnamen('<?= addslashes($player) ?>', '<?= $isCaptain ? 'Kapten / Utama' : 'Roster Utama' ?>', <?= $isCaptain ? 'true' : 'false' ?>, '<?= addslashes($team['nama']) ?>', '<?= addslashes($team['kota']) ?>', <?= ($isUser && $isCaptain) ? 'true' : 'false' ?>, '<?= $isCaptain ? addslashes($team['captain_avatar'] ?? '') : '' ?>', <?= $isCaptain ? (int) ($team['user_id'] ?? 0) : 0 ?>, '<?= $isCaptain ? htmlspecialchars(addslashes($team['captain_banner'] ?? ''), ENT_QUOTES, 'UTF-8') : '' ?>')"
                 title="Klik untuk melihat profil <?= htmlspecialchars($player, ENT_QUOTES, 'UTF-8') ?>"
               >
                 <div class="w-6 h-6 rounded-full flex items-center justify-center shrink-0 text-[10px] font-black <?= $isCaptain ? 'bg-amber-400/20 text-amber-400 border border-amber-400/50' : 'bg-slate-800 text-slate-300 border border-slate-700' ?>">

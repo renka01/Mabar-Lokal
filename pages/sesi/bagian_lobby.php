@@ -109,6 +109,7 @@
            data-player-city="<?= htmlspecialchars($p['city'], ENT_QUOTES, 'UTF-8') ?>"
            data-player-is-host="<?= $isLeaderOrHost ? '1' : '0' ?>"
            data-player-avatar="<?= htmlspecialchars($p['avatar'], ENT_QUOTES, 'UTF-8') ?>"
+           data-player-banner="<?= htmlspecialchars($p['banner'] ?? '', ENT_QUOTES, 'UTF-8') ?>"
            data-player-ready="<?= !empty($p['isReady']) ? '1' : '0' ?>"
            data-player-is-self="<?= $isSelf ? '1' : '0' ?>"
            data-player-bio="<?= htmlspecialchars($p['bio'], ENT_QUOTES, 'UTF-8') ?>"

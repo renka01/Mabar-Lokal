@@ -256,7 +256,8 @@ if (!function_exists('turnamenFetchTeams')) {
     {
         $stmt = $pdo->prepare("
             SELECT tt.*,
-                   u.avatar_path AS captain_avatar
+                   u.avatar_path AS captain_avatar,
+                   u.banner_path AS captain_banner
             FROM tournament_teams tt
             LEFT JOIN users u ON u.id = tt.user_id
             WHERE tt.tournament_id = ? AND tt.status <> 'rejected'
@@ -289,6 +290,7 @@ if (!function_exists('turnamenFetchTeams')) {
                 'seed'           => (string) ($r['seed_label'] ?: ('Seed #' . ($idx + 1))),
                 'status'         => (string) ($r['status'] ?: 'pending'),
                 'captain_avatar' => (string) ($r['captain_avatar'] ?? ''),
+                'captain_banner' => (string) ($r['captain_banner'] ?? ''),
             ];
         }
         return $teams;

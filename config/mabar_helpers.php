@@ -196,6 +196,7 @@ if (!function_exists('mabarFetchParticipants')) {
                    u.city,
                    u.bio,
                    u.avatar_path,
+                   u.banner_path,
                    u.pref_games_json
             FROM mabar_participants mp
             JOIN users u ON u.id = mp.user_id
@@ -227,6 +228,7 @@ if (!function_exists('mabarFetchParticipants')) {
                 'city'           => (string) ($r['city'] ?: 'Malang'),
                 'bio'            => (string) ($r['bio'] ?: ''),
                 'avatar'         => (string) ($r['avatar_path'] ?: ''),
+                'banner'         => (string) ($r['banner_path'] ?: ''),
                 'pref_games'     => $games,
             ];
         }

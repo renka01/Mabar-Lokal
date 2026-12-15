@@ -15,7 +15,8 @@ $modalThemeText  = $themeTextOnBg ?? '#ffffff';
     
     <!-- Mini Banner Header -->
     <div class="player-modal-banner">
-      <i class="ph-fill ph-game-controller player-modal-banner-icon"></i>
+      <img id="modal-player-banner-img" src="" alt="Banner profil" class="player-modal-banner-image hidden" />
+      <i id="modal-player-banner-icon" class="ph-fill ph-game-controller player-modal-banner-icon"></i>
       <!-- Tombol Tutup (X) -->
       <button type="button" id="btn-close-player-modal" class="player-modal-close" title="Tutup Modal" onclick="window.tutupModalProfil && window.tutupModalProfil()">
         <i class="ph ph-x"></i>

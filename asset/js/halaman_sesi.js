@@ -432,6 +432,8 @@ document.addEventListener('DOMContentLoaded', () => {
   const modalPlayerHostBadge  = document.getElementById('modal-player-host-badge');
   const modalPlayerAvatarImg  = document.getElementById('modal-player-avatar-img');
   const modalPlayerAvatarIcon = document.getElementById('modal-player-avatar-icon');
+  const modalPlayerBannerImg  = document.getElementById('modal-player-banner-img');
+  const modalPlayerBannerIcon = document.getElementById('modal-player-banner-icon');
   const modalPlayerBio        = document.getElementById('modal-player-bio');
   const modalPlayerCity       = document.getElementById('modal-player-city');
   let activeModalPlayerName   = '';
@@ -445,6 +447,7 @@ document.addEventListener('DOMContentLoaded', () => {
     const city     = row.dataset.playerCity || 'Malang';
     const isHost   = row.dataset.playerIsHost === '1';
     const avatar   = row.dataset.playerAvatar || '';
+    const banner   = row.dataset.playerBanner || '';
     const bio      = row.dataset.playerBio || '';
     const isSelf   = row.dataset.playerIsSelf === '1';
     const uid      = parseInt(row.dataset.userId || '0', 10) || 0;
@@ -471,6 +474,25 @@ document.addEventListener('DOMContentLoaded', () => {
 
     const authAvatar = isSelf ? (window.MABAR_AUTH?.user?.avatar_path || localStorage.getItem('mabar_profile_avatar') || avatar) : avatar;
     const finalAvatar = authAvatar ? resolveAsset(authAvatar) : '';
+    const authBanner = isSelf ? (localStorage.getItem('mabar_profile_banner') || window.MABAR_AUTH?.user?.banner_path || banner) : banner;
+    const finalBanner = authBanner ? resolveAsset(authBanner) : '';
+
+    if (modalPlayerBannerImg) {
+      modalPlayerBannerImg.onerror = () => {
+        modalPlayerBannerImg.classList.add('hidden');
+        modalPlayerBannerImg.removeAttribute('src');
+        modalPlayerBannerIcon?.classList.remove('hidden');
+      };
+      if (finalBanner) {
+        modalPlayerBannerImg.src = finalBanner;
+        modalPlayerBannerImg.classList.remove('hidden');
+        modalPlayerBannerIcon?.classList.add('hidden');
+      } else {
+        modalPlayerBannerImg.classList.add('hidden');
+        modalPlayerBannerImg.removeAttribute('src');
+        modalPlayerBannerIcon?.classList.remove('hidden');
+      }
+    }
 
     if (finalAvatar && modalPlayerAvatarImg) {
       modalPlayerAvatarImg.src = finalAvatar;

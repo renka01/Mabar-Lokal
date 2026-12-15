@@ -1183,7 +1183,7 @@ window.simpanPengaturanTurnamenHost = async function (e) {
 // ══════════════════════════════════════════════════════════════
 // MODAL PROFIL PEMAIN TURNAMEN (INTERAKSI KLIK ROSTER / KAPTEN)
 // ══════════════════════════════════════════════════════════════
-window.bukaProfilPemainTurnamen = function (nama, rank, isCaptain, teamNama, kota, isSelf, avatarUrl = "", targetUserId = 0) {
+window.bukaProfilPemainTurnamen = function (nama, rank, isCaptain, teamNama, kota, isSelf, avatarUrl = "", targetUserId = 0, bannerUrl = "") {
   const modal = document.getElementById("modal-player-profile");
   if (!modal) return;
 
@@ -1194,6 +1194,8 @@ window.bukaProfilPemainTurnamen = function (nama, rank, isCaptain, teamNama, kot
   const modalPlayerBio = document.getElementById("modal-player-bio");
   const modalPlayerAvatarImg = document.getElementById("modal-player-avatar-img");
   const modalPlayerAvatarIcon = document.getElementById("modal-player-avatar-icon");
+  const modalPlayerBannerImg = document.getElementById("modal-player-banner-img");
+  const modalPlayerBannerIcon = document.getElementById("modal-player-banner-icon");
   const modalPlayerInterests = document.getElementById("modal-player-interests");
 
   const authUser = window.MABAR_AUTH?.authenticated ? window.MABAR_AUTH.user : null;
@@ -1207,9 +1209,32 @@ window.bukaProfilPemainTurnamen = function (nama, rank, isCaptain, teamNama, kot
   );
 
   const rawAvatar = isSelfPlayer ? (savedUserAvatarRaw || avatarUrl) : avatarUrl;
+  const rawBanner = isSelfPlayer
+    ? (localStorage.getItem("mabar_profile_banner") || authUser?.banner_path || bannerUrl)
+    : bannerUrl;
   const resolvedAvatar = rawAvatar && typeof window.mabarResolveAsset === "function"
     ? window.mabarResolveAsset(rawAvatar)
     : rawAvatar;
+  const resolvedBanner = rawBanner && typeof window.mabarResolveAsset === "function"
+    ? window.mabarResolveAsset(rawBanner)
+    : rawBanner;
+
+  if (modalPlayerBannerImg) {
+    modalPlayerBannerImg.onerror = () => {
+      modalPlayerBannerImg.classList.add("hidden");
+      modalPlayerBannerImg.removeAttribute("src");
+      modalPlayerBannerIcon?.classList.remove("hidden");
+    };
+    if (resolvedBanner) {
+      modalPlayerBannerImg.src = resolvedBanner;
+      modalPlayerBannerImg.classList.remove("hidden");
+      modalPlayerBannerIcon?.classList.add("hidden");
+    } else {
+      modalPlayerBannerImg.classList.add("hidden");
+      modalPlayerBannerImg.removeAttribute("src");
+      modalPlayerBannerIcon?.classList.remove("hidden");
+    }
+  }
 
   if (modalPlayerName) modalPlayerName.textContent = isSelfPlayer ? (savedUserName || cleanNama || "Pemain Roster") : (nama || "Pemain Roster");
   if (modalPlayerRank) modalPlayerRank.textContent = rank || "Roster Kompetitif";
