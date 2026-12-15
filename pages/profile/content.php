@@ -1,14 +1,16 @@
 <?php
-$profileLoggedIn = $isLoggedIn ?? false;
-$profileUser     = $authUserPayload ?? null;
+$actorUser       = $authUserObj ?? currentUserObject();
+$profileView     = $actorUser->toProfileViewData($basePath ?? '');
+$profileLoggedIn = (bool) $profileView['is_logged_in'];
+$profileUser     = $actorUser->toPublicPayload();
 
-$profileName   = $profileLoggedIn ? $profileUser['name'] : 'Tamu Mabar';
-$profileCity   = $profileLoggedIn ? ($profileUser['city'] ?: 'Kota Malang') : 'Jawa Timur';
-$profileEmail  = $profileLoggedIn ? $profileUser['email'] : '';
-$profilePhone  = $profileLoggedIn ? $profileUser['phone'] : '';
-$profileBio    = $profileLoggedIn ? $profileUser['bio'] : '';
-$profileBanner = $profileLoggedIn ? resolveMediaUrl($profileUser['banner_path'] ?? '', $basePath) : '';
-$profileAvatar = $profileLoggedIn ? resolveMediaUrl($profileUser['avatar_path'] ?? '', $basePath) : '';
+$profileName   = (string) $profileView['name'];
+$profileCity   = (string) $profileView['city'];
+$profileEmail  = (string) $profileView['email'];
+$profilePhone  = (string) $profileView['phone'];
+$profileBio    = (string) $profileView['bio'];
+$profileBanner = (string) $profileView['banner_url'];
+$profileAvatar = (string) $profileView['avatar_url'];
 $profileTab    = (isset($_GET['tab']) && $_GET['tab'] === 'settings') ? 'settings' : 'profile';
 ?>
 <!-- MAIN CONTENT: PROFIL -->
@@ -260,7 +262,7 @@ $profileTab    = (isset($_GET['tab']) && $_GET['tab'] === 'settings') ? 'setting
     <!-- 4. Action Buttons (Log Out & Save/Cancel) -->
     <div class="flex items-center justify-between pt-1 pb-6">
       <!-- Log Out / Masuk Button -->
-      <?php if ($profileLoggedIn): ?>
+      <?php if ($actorUser->canChangePassword()): ?>
       <a
         href="<?= $basePath ?>api/auth/logout.php?redirect=1"
         data-logout-confirm
@@ -322,7 +324,7 @@ $profileTab    = (isset($_GET['tab']) && $_GET['tab'] === 'settings') ? 'setting
       <div class="flex flex-wrap items-center gap-3 text-xs">
         <span class="text-muted">Kategori aktif:</span>
         <span class="px-2.5 py-1 rounded bg-card-alt border border-border text-white font-semibold uppercase text-[11px]">
-          <?= htmlspecialchars($profileLoggedIn ? ($profileUser['pref_category'] ?: 'Keduanya') : 'Mode Tamu', ENT_QUOTES, 'UTF-8') ?>
+          <?= htmlspecialchars((string) $profileView['pref_category'], ENT_QUOTES, 'UTF-8') ?>
         </span>
       </div>
     </div>
@@ -337,7 +339,7 @@ $profileTab    = (isset($_GET['tab']) && $_GET['tab'] === 'settings') ? 'setting
         <p class="text-xs text-muted mt-0.5">Perbarui kata sandi akun Anda secara berkala untuk menjaga keamanan profil.</p>
       </div>
 
-      <?php if ($profileLoggedIn): ?>
+      <?php if ($actorUser->canChangePassword()): ?>
       <form id="settings-password-form" class="grid grid-cols-1 md:grid-cols-3 gap-4" onsubmit="window.handleChangePassword && window.handleChangePassword(event)">
         <div class="flex flex-col gap-1.5">
           <label for="setting-old-pass" class="text-[11px] font-medium text-muted">Kata Sandi Saat Ini</label>

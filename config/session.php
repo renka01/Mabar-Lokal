@@ -1,6 +1,15 @@
 <?php
+require_once __DIR__ . '/autoload.php';
 require_once __DIR__ . '/database.php';
 require_once __DIR__ . '/../src/autoload.php';
+
+use MabarLokal\Auth\AuthException;
+use MabarLokal\Auth\AuthService;
+use MabarLokal\Auth\OtpDeliveryFactory;
+use MabarLokal\Auth\OtpDeliveryInterface;
+use MabarLokal\User\ProfileService;
+use MabarLokal\User\RegisteredUser;
+use MabarLokal\User\User;
 
 if (session_status() === PHP_SESSION_NONE) {
     $forwardedProto = strtolower((string) ($_SERVER['HTTP_X_FORWARDED_PROTO'] ?? ''));
@@ -143,28 +152,7 @@ if (!function_exists('generateUniqueUsernameTag')) {
 if (!function_exists('publicUserPayload')) {
     function publicUserPayload(array $user): array
     {
-        $prefGames = [];
-        if (!empty($user['pref_games_json'])) {
-            $decoded = json_decode((string) $user['pref_games_json'], true);
-            if (is_array($decoded)) {
-                $prefGames = array_values(array_filter(array_map('strval', $decoded)));
-            }
-        }
-
-        return [
-            'id'                      => (int) $user['id'],
-            'name'                    => (string) ($user['name'] ?? ''),
-            'username_tag'            => (string) ($user['username_tag'] ?? ''),
-            'email'                   => (string) ($user['email'] ?? ''),
-            'phone'                   => (string) ($user['phone'] ?? ''),
-            'city'                    => (string) ($user['city'] ?? ''),
-            'bio'                     => (string) ($user['bio'] ?? ''),
-            'avatar_path'             => (string) ($user['avatar_path'] ?? ''),
-            'banner_path'             => (string) ($user['banner_path'] ?? ''),
-            'pref_category'           => $user['pref_category'] ?? null,
-            'pref_games'              => $prefGames,
-            'questionnaire_completed' => (bool) ($user['questionnaire_completed'] ?? false),
-        ];
+        return RegisteredUser::fromArray($user)->toPublicPayload();
     }
 }
 
@@ -230,6 +218,64 @@ if (!function_exists('currentUser')) {
             $cachedUser = null;
             return null;
         }
+    }
+}
+
+if (!function_exists('currentUserObject')) {
+    function currentUserObject(bool $forceRefresh = false): User
+    {
+        $row = currentUser($forceRefresh);
+        return User::fromSessionAndRecord($row, isGuestSession());
+    }
+}
+
+if (!function_exists('requireRegisteredUser')) {
+    function requireRegisteredUser(): RegisteredUser
+    {
+        $user = currentUserObject(true);
+        if (!$user->isAuthenticated() || !($user instanceof RegisteredUser)) {
+            jsonError('Sesi login Anda tidak aktif. Silakan masuk terlebih dahulu.', 401);
+        }
+        return $user;
+    }
+}
+
+if (!function_exists('createAuthService')) {
+    function createAuthService(?PDO $pdo, ?OtpDeliveryInterface $otpDelivery = null): AuthService
+    {
+        return new AuthService(
+            $pdo,
+            $otpDelivery ?? OtpDeliveryFactory::createDefault()
+        );
+    }
+}
+
+if (!function_exists('createProfileService')) {
+    function createProfileService(PDO $pdo): ProfileService
+    {
+        return new ProfileService(
+            $pdo,
+            static function (int $userId): ?RegisteredUser {
+                $user = currentUserObject(true);
+                return ($user instanceof RegisteredUser && $user->getId() === $userId) ? $user : null;
+            }
+        );
+    }
+}
+
+if (!function_exists('respondAuthResult')) {
+    function respondAuthResult(array $result, int $status = 200): never
+    {
+        $message = (string) ($result['message'] ?? 'Berhasil.');
+        unset($result['message']);
+        jsonSuccess($message, $result, $status);
+    }
+}
+
+if (!function_exists('handleAuthException')) {
+    function handleAuthException(AuthException $e): never
+    {
+        jsonError($e->getMessage(), $e->getStatusCode(), $e->getExtra());
     }
 }
 
