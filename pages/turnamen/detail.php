@@ -84,11 +84,18 @@ $themeGlow  = $isOlahraga ? 'rgba(25, 214, 107, 0.15)' : 'rgba(239, 35, 60, 0.15
 $posterRelative = ($turnamen['poster_path'] ?? '') !== '' ? $turnamen['poster_path'] : $turnamen['gameIcon'];
 $posterSrc      = htmlspecialchars(resolveMediaUrl($posterRelative, $basePath), ENT_QUOTES, 'UTF-8');
 ?>
+<?php
+  $rawMaxTeams = (int) ($turnamen['max_teams'] ?? 16);
+  $defaultBracketCount = $rawMaxTeams <= 4 ? 4 : ($rawMaxTeams <= 8 ? 8 : 16);
+  $savedBracketCount = is_array($turnamen['bracket'] ?? null) ? (int) ($turnamen['bracket']['teamCount'] ?? 0) : 0;
+  $initialBracketCount = in_array($savedBracketCount, [4, 8, 16], true) ? $savedBracketCount : $defaultBracketCount;
+?>
 <script>
   window.MABAR_TOURNAMENT_DATA = <?= json_encode([
       'slug'      => $turnamen['slug'],
       'isHost'    => $isHost,
       'isMember'  => $isMember,
+      'maxTeams'  => $rawMaxTeams,
       'teamNames' => array_values(array_map(fn($t) => $t['nama'], $verifiedTeams)),
       'bracket'   => $turnamen['bracket'],
       'formatLabel' => $turnamen['format'] ?? 'Best of 3 (BO3)',
@@ -207,7 +214,7 @@ $posterSrc      = htmlspecialchars(resolveMediaUrl($posterRelative, $basePath), 
           </div>
           <div class="text-xs text-muted mb-3 flex items-center gap-1.5">
             <i class="ph ph-users text-sm"></i>
-            <span>Slot: <strong class="text-white"><?= htmlspecialchars($turnamen['tim']) ?></strong></span>
+            <span>Slot: <strong id="detail-trn-slot-value" class="text-white"><?= htmlspecialchars($turnamen['tim']) ?></strong></span>
           </div>
 
           <!-- Tombol Aksi Otomatis Sesuai Peran -->
@@ -380,9 +387,9 @@ $posterSrc      = htmlspecialchars(resolveMediaUrl($posterRelative, $basePath), 
               onchange="regenerateBracket(parseInt(this.value, 10))"
               <?= $isHost ? '' : 'disabled title="Hanya host yang dapat mengubah struktur bagan"' ?>
             >
-              <option value="4">4 Tim (Semifinal)</option>
-              <option value="8" selected>8 Tim (Perempat Final)</option>
-              <option value="16">16 Tim (Babak 16 Besar)</option>
+              <option value="4" <?= $initialBracketCount === 4 ? 'selected' : '' ?>>4 Tim (Semifinal)</option>
+              <option value="8" <?= $initialBracketCount === 8 ? 'selected' : '' ?>>8 Tim (Perempat Final)</option>
+              <option value="16" <?= $initialBracketCount === 16 ? 'selected' : '' ?>>16 Tim (Babak 16 Besar)</option>
             </select>
           </div>
 
@@ -581,7 +588,7 @@ $posterSrc      = htmlspecialchars(resolveMediaUrl($posterRelative, $basePath), 
         <h3 class="text-[15px] font-bold text-white uppercase tracking-wide">
           Daftar Roster Tim Terdaftar
         </h3>
-        <span class="text-xs text-muted">Kapasitas: <strong class="text-white"><?= htmlspecialchars($turnamen['tim'] ?? '10 / 16 Tim') ?></strong></span>
+        <span class="text-xs text-muted">Kapasitas: <strong id="detail-trn-capacity-value" class="text-white"><?= htmlspecialchars($turnamen['tim'] ?? '10 / 16 Tim') ?></strong></span>
       </div>
 
       <div id="trn-team-cards-grid" class="grid grid-cols-1 sm:grid-cols-2 gap-4">

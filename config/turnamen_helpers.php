@@ -142,7 +142,7 @@ if (!function_exists('turnamenFormatRow')) {
         if (!empty($row['bracket_json'])) {
             $decodedB = json_decode((string) $row['bracket_json'], true);
             if (is_array($decodedB)) {
-                $bracket = $decodedB;
+                $bracket = turnamenSanitizeBracket($decodedB, (string) ($row['format_label'] ?: 'Single Elimination (BO3)'));
             }
         }
 
@@ -339,5 +339,103 @@ if (!function_exists('turnamenSaveUploadedPoster')) {
         }
 
         return ['ok' => true, 'path' => $savedPath];
+    }
+}
+
+if (!function_exists('turnamenWinningScore')) {
+    function turnamenWinningScore(string $formatLabel): int
+    {
+        $upper = strtoupper($formatLabel);
+        if (str_contains($upper, 'BO1')) {
+            return 1;
+        }
+        if (str_contains($upper, 'BO5') && !str_contains($upper, 'BO3')) {
+            return 3;
+        }
+        return 2;
+    }
+}
+
+if (!function_exists('turnamenIsPlaceholderTeam')) {
+    function turnamenIsPlaceholderTeam(?string $teamName): bool
+    {
+        $clean = trim((string) $teamName);
+        if ($clean === '') {
+            return true;
+        }
+        return (bool) preg_match('/^(?:Slot Tim #\d+|Pemenang M\d+)$/i', $clean);
+    }
+}
+
+if (!function_exists('turnamenSanitizeBracket')) {
+    function turnamenSanitizeBracket(array $bracket, string $formatLabel): array
+    {
+        if (empty($bracket['rounds']) || !is_array($bracket['rounds'])) {
+            return $bracket;
+        }
+
+        $winningScore = turnamenWinningScore($formatLabel);
+        $rounds       = $bracket['rounds'];
+        $roundCount   = count($rounds);
+
+        for ($rIdx = 0; $rIdx < $roundCount; $rIdx++) {
+            if (!is_array($rounds[$rIdx])) {
+                continue;
+            }
+            $matchCount = count($rounds[$rIdx]);
+            for ($mIdx = 0; $mIdx < $matchCount; $mIdx++) {
+                if (!is_array($rounds[$rIdx][$mIdx])) {
+                    continue;
+                }
+                $match = &$rounds[$rIdx][$mIdx];
+                $t1    = (string) ($match['team1'] ?? '');
+                $t2    = (string) ($match['team2'] ?? '');
+
+                if (turnamenIsPlaceholderTeam($t1) || turnamenIsPlaceholderTeam($t2)) {
+                    $match['score1'] = 0;
+                    $match['score2'] = 0;
+                    $match['winner'] = null;
+                } else {
+                    $s1 = max(0, min($winningScore, (int) ($match['score1'] ?? 0)));
+                    $s2 = max(0, min($winningScore, (int) ($match['score2'] ?? 0)));
+                    $prevWinner = $match['winner'] ?? null;
+
+                    if ($s1 >= $winningScore && $s2 >= $winningScore) {
+                        if ($prevWinner === 2) {
+                            $s2 = $winningScore;
+                            $s1 = max(0, $winningScore - 1);
+                        } else {
+                            $s1 = $winningScore;
+                            $s2 = max(0, $winningScore - 1);
+                        }
+                    }
+
+                    $match['score1'] = $s1;
+                    $match['score2'] = $s2;
+                    $match['winner'] = $s1 >= $winningScore ? 1 : ($s2 >= $winningScore ? 2 : null);
+                }
+
+                if ($rIdx + 1 < $roundCount && is_array($rounds[$rIdx + 1])) {
+                    $nextMatchIdx = intdiv($mIdx, 2);
+                    if (isset($rounds[$rIdx + 1][$nextMatchIdx]) && is_array($rounds[$rIdx + 1][$nextMatchIdx])) {
+                        $slotKey      = ($mIdx % 2 === 0) ? 'team1' : 'team2';
+                        $expectedTeam = $match['winner'] === 1
+                            ? $t1
+                            : ($match['winner'] === 2 ? $t2 : 'Pemenang M' . ($mIdx + 1));
+
+                        if (($rounds[$rIdx + 1][$nextMatchIdx][$slotKey] ?? '') !== $expectedTeam) {
+                            $rounds[$rIdx + 1][$nextMatchIdx][$slotKey] = $expectedTeam;
+                            $rounds[$rIdx + 1][$nextMatchIdx]['score1'] = 0;
+                            $rounds[$rIdx + 1][$nextMatchIdx]['score2'] = 0;
+                            $rounds[$rIdx + 1][$nextMatchIdx]['winner'] = null;
+                        }
+                    }
+                }
+                unset($match);
+            }
+        }
+
+        $bracket['rounds'] = $rounds;
+        return $bracket;
     }
 }

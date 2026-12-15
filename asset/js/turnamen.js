@@ -371,35 +371,17 @@ document.addEventListener("DOMContentLoaded", () => {
     const trnData = window.MABAR_TOURNAMENT_DATA || {};
     if (trnData.bracket && Array.isArray(trnData.bracket.rounds) && trnData.bracket.rounds.length > 0) {
       currentBracketState = trnData.bracket;
-      const targetScore = getTournamentWinningScore();
-      currentBracketState.rounds.forEach((round) => round.forEach((match) => {
-        match.score1 = Number(match.score1) || 0;
-        match.score2 = Number(match.score2) || 0;
-        if (match.score1 >= targetScore && match.score2 >= targetScore) {
-          match.score1 = targetScore - 1;
-          match.score2 = targetScore - 1;
-          match.winner = null;
-        } else if (match.score1 >= targetScore || match.score2 >= targetScore) {
-          match.winner = match.score1 > match.score2 ? 1 : (match.score2 > match.score1 ? 2 : null);
-          if (match.winner === 1) {
-            match.score1 = targetScore;
-            match.score2 = Math.min(match.score2, targetScore - 1);
-          } else if (match.winner === 2) {
-            match.score2 = targetScore;
-            match.score1 = Math.min(match.score1, targetScore - 1);
-          }
-        } else {
-          match.winner = null;
-        }
-      }));
+      sanitizeAndSyncBracketState(currentBracketState.rounds);
       const tc = Number(currentBracketState.teamCount) || 8;
       const selectEl = document.getElementById("bracket-team-count-select");
       if (selectEl) selectEl.value = String(tc);
-      const rNames = tc === 16 ? ["Babak 16 Besar", "Perempat Final", "Semifinal", "Grand Final"]
-        : (tc === 8 ? ["Perempat Final", "Semifinal", "Grand Final"] : ["Semifinal", "Grand Final"]);
-      renderBracketUI(rNames);
+      renderBracketUI(getBracketRoundNames(tc));
     } else {
-      const defaultCount = parseInt(document.getElementById("bracket-team-count-select")?.value || "8", 10);
+      const selectEl = document.getElementById("bracket-team-count-select");
+      const rawMax = Number(trnData.maxTeams) || 16;
+      const fallbackCount = rawMax <= 4 ? 4 : (rawMax <= 8 ? 8 : 16);
+      const defaultCount = parseInt(selectEl?.value || String(fallbackCount), 10) || fallbackCount;
+      if (selectEl) selectEl.value = String(defaultCount);
       window.regenerateBracket(defaultCount, false);
     }
   }
@@ -499,12 +481,12 @@ function getLiveBracketTeamPool(teamCount) {
   return pool;
 }
 
-async function persistBracketIfHost() {
+async function persistBracketIfHost(rollbackState = null) {
   const trnData = window.MABAR_TOURNAMENT_DATA || {};
-  if (!trnData.isHost || !trnData.slug) return;
+  if (!trnData.isHost || !trnData.slug) return true;
   const basePath = typeof window.MABAR_BASE_PATH === "string" ? window.MABAR_BASE_PATH : "../../";
   try {
-    await fetch(`${basePath}api/tournaments/update.php`, {
+    const res = await fetch(`${basePath}api/tournaments/update.php`, {
       method: "POST",
       headers: { "Content-Type": "application/json", Accept: "application/json" },
       credentials: "same-origin",
@@ -513,7 +495,35 @@ async function persistBracketIfHost() {
         bracket: currentBracketState
       })
     });
-  } catch (e) {}
+    const data = await res.json().catch(() => ({}));
+    if (!res.ok) {
+      if (typeof window.tampilkanNotifikasi === "function") {
+        window.tampilkanNotifikasi(data.message || "Gagal menyimpan perubahan bagan.", "error");
+      }
+      if (rollbackState) {
+        currentBracketState = rollbackState;
+        const selectEl = document.getElementById("bracket-team-count-select");
+        if (selectEl) selectEl.value = String(currentBracketState.teamCount);
+        renderBracketUI(getBracketRoundNames(currentBracketState.teamCount));
+      }
+      return false;
+    }
+
+    if (data.data) {
+      if (typeof data.data.max_teams === "number") {
+        trnData.maxTeams = data.data.max_teams;
+      }
+      if (typeof data.data.tim === "string" && data.data.tim !== "") {
+        const headerSlot = document.getElementById("detail-trn-slot-value");
+        const tabCap = document.getElementById("detail-trn-capacity-value");
+        if (headerSlot) headerSlot.textContent = data.data.tim;
+        if (tabCap) tabCap.textContent = data.data.tim;
+      }
+    }
+    return true;
+  } catch (e) {
+    return false;
+  }
 }
 
 let currentBracketState = {
@@ -526,16 +536,10 @@ window.regenerateBracket = function (teamCount = 8, shouldPersist = true) {
   const board = document.getElementById("challonge-board");
   if (!board) return;
 
+  const previousState = shouldPersist ? JSON.parse(JSON.stringify(currentBracketState)) : null;
   currentBracketState.teamCount = teamCount;
 
-  let roundNames = [];
-  if (teamCount === 16) {
-    roundNames = ["Babak 16 Besar", "Perempat Final", "Semifinal", "Grand Final"];
-  } else if (teamCount === 8) {
-    roundNames = ["Perempat Final", "Semifinal", "Grand Final"];
-  } else {
-    roundNames = ["Semifinal", "Grand Final"];
-  }
+  let roundNames = getBracketRoundNames(teamCount);
 
   const teams = getLiveBracketTeamPool(teamCount);
   const numRounds = roundNames.length;
@@ -572,7 +576,7 @@ window.regenerateBracket = function (teamCount = 8, shouldPersist = true) {
   }
 
   renderBracketUI(roundNames);
-  if (shouldPersist) persistBracketIfHost();
+  if (shouldPersist) persistBracketIfHost(previousState);
 };
 
 function renderBracketUI(roundNames) {
@@ -612,6 +616,13 @@ function renderBracketUI(roundNames) {
       const team1UserClass = isTeam1User ? "user-team" : "";
       const team2UserClass = isTeam2User ? "user-team" : "";
       const readOnlyClass = !isHost ? "read-only" : "";
+      const matchReady = isMatchReadyForScoring(match);
+      const team1Title = isHost
+        ? (!matchReady ? "Menunggu kedua tim terisi sebelum mengisi skor" : (match.winner === 1 ? "Menang • bisa koreksi skor" : `Atur poin untuk ${match.team1}`))
+        : (isTeam1User ? "Tim Kamu (Surabaya Wolves)" : "");
+      const team2Title = isHost
+        ? (!matchReady ? "Menunggu kedua tim terisi sebelum mengisi skor" : (match.winner === 2 ? "Menang • bisa koreksi skor" : `Atur poin untuk ${match.team2}`))
+        : (isTeam2User ? "Tim Kamu (Surabaya Wolves)" : "");
 
       matchNode.innerHTML = `
         <div class="challonge-match-meta">
@@ -621,20 +632,20 @@ function renderBracketUI(roundNames) {
 
         <div
           class="challonge-team-row ${match.winner === 1 ? 'winner' : ''} ${team1UserClass} ${readOnlyClass}"
-          title="${isHost ? (match.winner ? 'Match selesai' : `Tambah poin untuk ${match.team1}`) : (isTeam1User ? 'Tim Kamu (Surabaya Wolves)' : '')}"
+          title="${team1Title}"
         >
           <span class="challonge-team-seed">${mIdx * 2 + 1}</span>
           <span class="challonge-team-name" title="${match.team1}">${match.team1} ${isTeam1User ? '<span class="text-[9px] px-1 rounded bg-emerald-500/20 text-emerald-400 font-bold ml-1">KITA</span>' : ''}</span>
-      ${scoreControlHTML(match.score1, rIdx, mIdx, 1, isHost, match.winner !== null, winningScore)}
+      ${scoreControlHTML(match, rIdx, mIdx, 1, isHost, matchReady, winningScore)}
         </div>
 
         <div
           class="challonge-team-row ${match.winner === 2 ? 'winner' : ''} ${team2UserClass} ${readOnlyClass}"
-          title="${isHost ? (match.winner ? 'Match selesai' : `Tambah poin untuk ${match.team2}`) : (isTeam2User ? 'Tim Kamu (Surabaya Wolves)' : '')}"
+          title="${team2Title}"
         >
           <span class="challonge-team-seed">${mIdx * 2 + 2}</span>
           <span class="challonge-team-name" title="${match.team2}">${match.team2} ${isTeam2User ? '<span class="text-[9px] px-1 rounded bg-emerald-500/20 text-emerald-400 font-bold ml-1">KITA</span>' : ''}</span>
-      ${scoreControlHTML(match.score2, rIdx, mIdx, 2, isHost, match.winner !== null, winningScore)}
+      ${scoreControlHTML(match, rIdx, mIdx, 2, isHost, matchReady, winningScore)}
         </div>
       `;
       matchesList.appendChild(matchNode);
@@ -668,6 +679,83 @@ function renderBracketUI(roundNames) {
   board.appendChild(champCol);
 }
 
+function isBracketPlaceholderTeam(teamName) {
+  const clean = String(teamName || "").trim();
+  return !clean || /^Slot Tim #\d+$/i.test(clean) || /^Pemenang M\d+$/i.test(clean);
+}
+
+function isMatchReadyForScoring(match) {
+  return Boolean(match) && !isBracketPlaceholderTeam(match.team1) && !isBracketPlaceholderTeam(match.team2);
+}
+
+function getBracketRoundNames(teamCount) {
+  if (teamCount === 16) return ["Babak 16 Besar", "Perempat Final", "Semifinal", "Grand Final"];
+  if (teamCount === 8) return ["Perempat Final", "Semifinal", "Grand Final"];
+  return ["Semifinal", "Grand Final"];
+}
+
+function getMaxScoreForTeam(match, teamNum, winningScore) {
+  if (!isMatchReadyForScoring(match)) return 0;
+  const opponentScore = teamNum === 1 ? (Number(match.score2) || 0) : (Number(match.score1) || 0);
+  return opponentScore >= winningScore ? Math.max(0, winningScore - 1) : winningScore;
+}
+
+function sanitizeAndSyncBracketState(rounds) {
+  if (!Array.isArray(rounds)) return;
+  const winningScore = getTournamentWinningScore();
+
+  for (let rIdx = 0; rIdx < rounds.length; rIdx++) {
+    const round = rounds[rIdx];
+    if (!Array.isArray(round)) continue;
+
+    for (let mIdx = 0; mIdx < round.length; mIdx++) {
+      const match = round[mIdx];
+      if (!match) continue;
+
+      if (!isMatchReadyForScoring(match)) {
+        match.score1 = 0;
+        match.score2 = 0;
+        match.winner = null;
+      } else {
+        let s1 = Math.max(0, Math.min(winningScore, Math.trunc(Number(match.score1) || 0)));
+        let s2 = Math.max(0, Math.min(winningScore, Math.trunc(Number(match.score2) || 0)));
+
+        if (s1 >= winningScore && s2 >= winningScore) {
+          if (match.winner === 2) {
+            s2 = winningScore;
+            s1 = Math.max(0, winningScore - 1);
+          } else {
+            s1 = winningScore;
+            s2 = Math.max(0, winningScore - 1);
+          }
+        }
+
+        match.score1 = s1;
+        match.score2 = s2;
+        match.winner = s1 >= winningScore ? 1 : (s2 >= winningScore ? 2 : null);
+      }
+
+      if (rIdx + 1 < rounds.length) {
+        const nextMatchIdx = Math.floor(mIdx / 2);
+        const nextMatch = rounds[rIdx + 1]?.[nextMatchIdx];
+        if (nextMatch) {
+          const slotKey = mIdx % 2 === 0 ? "team1" : "team2";
+          const expectedTeam = match.winner === 1
+            ? match.team1
+            : (match.winner === 2 ? match.team2 : `Pemenang M${mIdx + 1}`);
+
+          if (nextMatch[slotKey] !== expectedTeam) {
+            nextMatch[slotKey] = expectedTeam;
+            nextMatch.score1 = 0;
+            nextMatch.score2 = 0;
+            nextMatch.winner = null;
+          }
+        }
+      }
+    }
+  }
+}
+
 function getTournamentMatchFormat() {
   const formatLabel = String(window.MABAR_TOURNAMENT_DATA?.formatLabel || 'Best of 3 (BO3)').toUpperCase();
   if (formatLabel.includes('BO1')) return 'BO1';
@@ -680,20 +768,22 @@ function getTournamentWinningScore() {
   return matchFormat === 'BO1' ? 1 : (matchFormat === 'BO5' ? 3 : 2);
 }
 
-function scoreControlHTML(score, roundIdx, matchIdx, teamNum, isHost, isComplete, winningScore) {
+function scoreControlHTML(match, roundIdx, matchIdx, teamNum, isHost, matchReady, winningScore) {
+  const score = Number(teamNum === 1 ? match.score1 : match.score2) || 0;
   if (!isHost) return `<span class="challonge-team-score">${score}</span>`;
-  const disabledMinus = isComplete || score <= 0;
-  const disabledPlus = isComplete || score >= winningScore;
+  const maxAllowed = getMaxScoreForTeam(match, teamNum, winningScore);
+  const disabledMinus = !matchReady || score <= 0;
+  const disabledPlus = !matchReady || score >= maxAllowed;
   return `
     <span class="challonge-score-controls">
-      <button type="button" class="challonge-score-button" aria-label="Kurangi poin" title="Kurangi poin" ${disabledMinus ? 'disabled' : ''} onclick="adjustBracketScore(${roundIdx}, ${matchIdx}, ${teamNum}, -1)">−</button>
+      <button type="button" class="challonge-score-button" aria-label="Kurangi poin" title="${matchReady ? 'Kurangi poin' : 'Menunggu kedua tim terisi'}" ${disabledMinus ? 'disabled' : ''} onclick="adjustBracketScore(${roundIdx}, ${matchIdx}, ${teamNum}, -1)">−</button>
       <span class="challonge-team-score">${score}</span>
-      <button type="button" class="challonge-score-button" aria-label="Tambah poin" title="Tambah poin" ${disabledPlus ? 'disabled' : ''} onclick="adjustBracketScore(${roundIdx}, ${matchIdx}, ${teamNum}, 1)">+</button>
+      <button type="button" class="challonge-score-button" aria-label="Tambah poin" title="${matchReady ? 'Tambah poin' : 'Menunggu kedua tim terisi'}" ${disabledPlus ? 'disabled' : ''} onclick="adjustBracketScore(${roundIdx}, ${matchIdx}, ${teamNum}, 1)">+</button>
     </span>
   `;
 }
 
-// Host mencatat tiap game; pemenang baru maju setelah mencapai target BO.
+// Host mencatat tiap game; tim belum lengkap tidak bisa diskor, tim kalah tetap bisa diisi hingga target BO - 1.
 window.adjustBracketScore = function (roundIdx, matchIdx, teamNum, delta) {
   const userRole = document.getElementById("tournament-detail-page")?.dataset?.userRole || 'visitor';
   if (userRole !== 'host') {
@@ -711,38 +801,30 @@ window.adjustBracketScore = function (roundIdx, matchIdx, teamNum, delta) {
   if (!round || !round[matchIdx]) return;
 
   const match = round[matchIdx];
-  if (match.winner === 1 || match.winner === 2) return;
+  if (!isMatchReadyForScoring(match)) {
+    if (typeof window.tampilkanNotifikasi === "function") {
+      window.tampilkanNotifikasi("Skor baru dapat diisi setelah kedua slot tim terisi.", "info");
+    }
+    return;
+  }
   if (teamNum !== 1 && teamNum !== 2) return;
 
   const scoreKey = teamNum === 1 ? 'score1' : 'score2';
   const winningScore = getTournamentWinningScore();
-  match[scoreKey] = Math.max(0, Math.min(winningScore, Number(match[scoreKey] || 0) + delta));
+  const maxScore = getMaxScoreForTeam(match, teamNum, winningScore);
+  const prevScore = Number(match[scoreKey] || 0);
+  const nextScore = Math.max(0, Math.min(maxScore, prevScore + delta));
+  if (nextScore === prevScore) return;
 
-  let winnerTeamNum = null;
-  if (match.score1 >= winningScore) winnerTeamNum = 1;
-  else if (match.score2 >= winningScore) winnerTeamNum = 2;
+  const prevWinner = match.winner;
+  match[scoreKey] = nextScore;
+  sanitizeAndSyncBracketState(currentBracketState.rounds);
 
-  if (winnerTeamNum !== null) {
-    match.winner = winnerTeamNum;
-    const nextRoundIdx = roundIdx + 1;
-    if (nextRoundIdx < currentBracketState.rounds.length) {
-      const nextMatchIdx = Math.floor(matchIdx / 2);
-      const nextMatch = currentBracketState.rounds[nextRoundIdx][nextMatchIdx];
-      const winningTeamName = winnerTeamNum === 1 ? match.team1 : match.team2;
-      if (matchIdx % 2 === 0) nextMatch.team1 = winningTeamName;
-      else nextMatch.team2 = winningTeamName;
-    }
-  }
-
-  const teamCount = currentBracketState.teamCount;
-  let roundNames = teamCount === 16 ? ["Babak 16 Besar", "Perempat Final", "Semifinal", "Grand Final"] :
-                   teamCount === 8 ? ["Perempat Final", "Semifinal", "Grand Final"] : ["Semifinal", "Grand Final"];
-
-  renderBracketUI(roundNames);
+  renderBracketUI(getBracketRoundNames(currentBracketState.teamCount));
   persistBracketIfHost();
 
-  if (winnerTeamNum !== null && typeof window.tampilkanNotifikasi === "function") {
-    const winnerName = winnerTeamNum === 1 ? match.team1 : match.team2;
+  if (match.winner !== null && match.winner !== prevWinner && typeof window.tampilkanNotifikasi === "function") {
+    const winnerName = match.winner === 1 ? match.team1 : match.team2;
     window.tampilkanNotifikasi(`${winnerName} menang ${match.score1}-${match.score2} dan maju ke babak berikutnya!`, "sukses");
   }
 };
@@ -1143,23 +1225,8 @@ window.simpanPengaturanTurnamenHost = async function (e) {
     if (formatInput && headerFormat) headerFormat.textContent = formatInput.value;
     if (formatInput) {
       window.MABAR_TOURNAMENT_DATA.formatLabel = formatInput.value;
-      const winningScore = getTournamentWinningScore();
-      currentBracketState.rounds.forEach((round) => round.forEach((match) => {
-        if (match.winner === 1) {
-          match.score1 = winningScore;
-          match.score2 = Math.min(Number(match.score2) || 0, winningScore - 1);
-        } else if (match.winner === 2) {
-          match.score2 = winningScore;
-          match.score1 = Math.min(Number(match.score1) || 0, winningScore - 1);
-        } else {
-          match.score1 = Math.min(Number(match.score1) || 0, winningScore - 1);
-          match.score2 = Math.min(Number(match.score2) || 0, winningScore - 1);
-        }
-      }));
-      const teamCount = currentBracketState.teamCount;
-      const roundNames = teamCount === 16 ? ["Babak 16 Besar", "Perempat Final", "Semifinal", "Grand Final"] :
-                         teamCount === 8 ? ["Perempat Final", "Semifinal", "Grand Final"] : ["Semifinal", "Grand Final"];
-      renderBracketUI(roundNames);
+      sanitizeAndSyncBracketState(currentBracketState.rounds);
+      renderBracketUI(getBracketRoundNames(currentBracketState.teamCount));
       persistBracketIfHost();
     }
     if (descInput && infoDesc && descInput.value.trim()) infoDesc.textContent = descInput.value.trim();

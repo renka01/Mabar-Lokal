@@ -23,14 +23,37 @@ try {
     }
 
     if (array_key_exists('bracket', $input) && !isset($input['title']) && !isset($_FILES['poster'])) {
-        $bracketJson = is_string($input['bracket'])
-            ? $input['bracket']
-            : json_encode($input['bracket'], JSON_UNESCAPED_UNICODE);
-        $pdo->prepare('UPDATE tournaments SET bracket_json = ? WHERE id = ?')
-            ->execute([$bracketJson, (int) $trn['db_id']]);
+        $decodedBracket = is_string($input['bracket'])
+            ? json_decode($input['bracket'], true)
+            : $input['bracket'];
+        if (!is_array($decodedBracket)) {
+            jsonError('Format data bagan turnamen tidak valid.', 422);
+        }
+        $sanitizedBracket = turnamenSanitizeBracket($decodedBracket, (string) $trn['format']);
+        $nextMaxTeams     = (int) ($sanitizedBracket['teamCount'] ?? $trn['max_teams']);
+        if (!in_array($nextMaxTeams, [4, 8, 16], true)) {
+            $nextMaxTeams = (int) $trn['max_teams'];
+        } else {
+            $sanitizedBracket['teamCount'] = $nextMaxTeams;
+        }
 
-        jsonSuccess('Perubahan bagan turnamen berhasil disimpan!', [
-            'slug' => $trn['slug'],
+        $regStmt = $pdo->prepare("SELECT COUNT(*) FROM tournament_teams WHERE tournament_id = ? AND status IN ('verified', 'pending')");
+        $regStmt->execute([(int) $trn['db_id']]);
+        $registeredCount = (int) $regStmt->fetchColumn();
+        if ($nextMaxTeams < $registeredCount) {
+            jsonError(sprintf('Kapasitas bagan (%d tim) tidak boleh lebih kecil dari tim yang sudah mendaftar (%d tim).', $nextMaxTeams, $registeredCount), 422);
+        }
+
+        $bracketJson = json_encode($sanitizedBracket, JSON_UNESCAPED_UNICODE);
+        $pdo->prepare('UPDATE tournaments SET bracket_json = ?, max_teams = ? WHERE id = ?')
+            ->execute([$bracketJson, $nextMaxTeams, (int) $trn['db_id']]);
+
+        $updatedTrn = turnamenFindByKey($pdo, $trn['slug']);
+
+        jsonSuccess('Perubahan bagan & kapasitas turnamen berhasil disimpan!', [
+            'slug'      => $trn['slug'],
+            'max_teams' => $updatedTrn ? (int) $updatedTrn['max_teams'] : $nextMaxTeams,
+            'tim'       => $updatedTrn ? (string) $updatedTrn['tim'] : "{$registeredCount} / {$nextMaxTeams} Tim",
         ]);
     }
 
