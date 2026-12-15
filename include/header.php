@@ -5,17 +5,18 @@ $pageTitle  = $pageTitle ?? 'Cari Sesi';
 $basePath   = $basePath ?? '';
 $activePage = $activePage ?? 'home';
 
-$authUser        = currentUser();
-$authUserPayload = $authUser ? publicUserPayload($authUser) : null;
-$isLoggedIn      = $authUserPayload !== null;
+$authUserObj     = currentUserObject();
+$authUser        = $authUserObj->isAuthenticated() && method_exists($authUserObj, 'toRecord')
+    ? $authUserObj->toRecord()
+    : null;
+$authUserPayload = $authUserObj->toPublicPayload();
+$isLoggedIn      = $authUserObj->isAuthenticated();
 
-$headerUserName     = $isLoggedIn ? $authUserPayload['name'] : 'Tamu Mabar';
-$headerUserTag      = $isLoggedIn
-    ? ($authUserPayload['username_tag'] === 'wnwnwnrwn' ? 'wnwnwnrwn' : '@' . $authUserPayload['username_tag'])
-    : 'Mode Tamu';
+$headerUserName     = $authUserObj->getDisplayName();
+$headerUserTag      = $authUserObj->getDisplayTag();
 $headerAvatarSrc    = $isLoggedIn ? resolveMediaUrl($authUserPayload['avatar_path'] ?? '', $basePath) : '';
-$headerOnlineLabel  = $isLoggedIn ? 'Online' : 'Mode Tamu';
-$headerStatusDotCls = $isLoggedIn ? 'bg-green' : 'bg-muted';
+$headerOnlineLabel  = $authUserObj->getStatusLabel();
+$headerStatusDotCls = $authUserObj->getStatusDotClass();
 
 $headerUnreadNotifCount = 0;
 if ($isLoggedIn) {
